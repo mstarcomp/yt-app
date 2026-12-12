@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YT 智慧分類與整理</title>
+    <title>YouTube 影片智慧分類與完整重點整理</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -41,31 +41,31 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in {
-            animation: fadeIn 0.22s ease-out forwards;
+            animation: fadeIn 0.2s ease-out forwards;
         }
     </style>
 </head>
-<body class="bg-gray-50/40 text-gray-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col">
 
     <!-- 頂部導覽列 -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <!-- Logo 與標題 -->
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center shrink-0 shadow-sm">
+                <div class="w-9 h-9 rounded-xl bg-yt-red flex items-center justify-center shrink-0 shadow-sm">
                     <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
                     </svg>
                 </div>
                 <div class="truncate">
                     <h1 class="text-base sm:text-lg font-bold text-gray-900 truncate">YT 智慧分類與整理</h1>
-                    <p class="text-xs text-gray-500 hidden sm:block">貼上網址，自動歸類與萃取完整時間軸筆記</p>
+                    <p class="text-xs text-gray-500 hidden sm:block">貼上網址，自動歸類並產出逐段完整筆記</p>
                 </div>
             </div>
 
             <!-- 右側功能按鈕 -->
             <div class="flex items-center gap-2 shrink-0">
-                <!-- 匯出/匯入選單 -->
+                <!-- 備份與匯出選單 -->
                 <div class="relative" id="backupDropdownContainer">
                     <button id="backupMenuBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors" aria-label="備份與匯出">
                         <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -76,7 +76,7 @@
                     <div id="backupDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-lg border border-gray-200 py-1.5 z-40">
                         <button id="exportMdBtn" type="button" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2.5">
                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            匯出 Markdown (.md)
+                            匯出全部 Markdown (.md)
                         </button>
                         <button id="exportJsonBtn" type="button" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2.5">
                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -105,7 +105,7 @@
 
         <!-- 網址輸入卡片 -->
         <section class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm">
-            <form id="analyzeForm" class="space-y-3">
+            <form id="analyzeForm" class="space-y-3.5">
                 <label for="youtubeUrlInput" class="block text-sm font-semibold text-gray-800">
                     新增 YouTube 影片連結
                 </label>
@@ -138,7 +138,7 @@
                     <button
                         type="submit"
                         id="analyzeBtn"
-                        class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold text-sm sm:text-base rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
+                        class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-yt-red hover:bg-yt-dark active:bg-red-800 text-white font-semibold text-sm sm:text-base rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
@@ -147,16 +147,16 @@
                     </button>
                 </div>
 
-                <!-- 整理模式切換 -->
-                <div class="flex flex-col gap-2 pt-1">
+                <!-- 三段式整理深度切換 -->
+                <div class="space-y-2 pt-0.5">
                     <div class="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl border border-gray-200/70">
                         <button
                             type="button"
-                            id="modeUltraBtn"
+                            id="modeDeepBtn"
                             class="px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-red-700 shadow-sm ring-1 ring-red-200"
                         >
                             <div class="text-xs sm:text-sm font-bold leading-tight">極致深研</div>
-                            <div class="text-[11px] text-red-500/90 mt-0.5">逐字級筆記</div>
+                            <div class="text-[11px] text-red-500/90 mt-0.5">逐字級＋金句</div>
                         </button>
                         <button
                             type="button"
@@ -176,7 +176,7 @@
                         </button>
                     </div>
                     <p id="modeHintText" class="text-xs text-gray-500 px-0.5">
-                        極致深研（上限 32,768 tokens）：逐字級拆解全片 12～25+ 個話題、完整數據推論與講者原話金句，絕不省略任何段落或 Q&amp;A。
+                        極致深研（32,768 tokens）：依時間軸逐字級拆解所有話題、數據推論、案例與 1～3 句講者原話金句。
                     </p>
                 </div>
             </form>
@@ -185,8 +185,8 @@
             <div id="loadingBox" class="hidden mt-4 p-4 bg-gray-50 border border-gray-200 rounded-xl flex items-center gap-3.5 animate-fade-in">
                 <div class="w-5 h-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
                 <div class="text-sm">
-                    <p class="font-semibold text-gray-900" id="loadingTitle">正在透過 Gemini 進行極致深研與逐字級筆記整理...</p>
-                    <p class="text-gray-500 text-xs mt-0.5">極致深研模式會完整拆解所有話題、細節與原話金句，長影片約需 30～60 秒，請稍候勿關閉視窗。</p>
+                    <p class="font-semibold text-gray-900" id="loadingTitle">正在透過 Gemini 進行極致深研與逐段筆記整理...</p>
+                    <p class="text-gray-500 text-xs mt-0.5">長影片或直播在極致深研模式下約需 30～60 秒，請稍候勿關閉視窗。</p>
                 </div>
             </div>
 
@@ -195,11 +195,11 @@
                 <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <div class="flex-1 text-sm text-red-800">
+                <div class="flex-1 text-sm text-red-800 min-w-0">
                     <p class="font-semibold" id="errorTitle">分析失敗</p>
                     <p class="mt-0.5 text-red-700 break-words" id="errorMessage"></p>
                 </div>
-                <button id="closeErrorBtn" type="button" class="text-red-400 hover:text-red-600 p-1" aria-label="關閉錯誤訊息">
+                <button id="closeErrorBtn" type="button" class="text-red-400 hover:text-red-600 p-1 shrink-0" aria-label="關閉錯誤訊息">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -217,7 +217,7 @@
                     <input
                         type="text"
                         id="searchInput"
-                        placeholder="搜尋標題、標籤、重點或提及項目..."
+                        placeholder="搜尋標題、標籤、重點、金句或延伸資訊..."
                         class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-200 focus:border-gray-400 transition-all"
                     >
                 </div>
@@ -226,7 +226,7 @@
                 </div>
             </div>
 
-            <!-- 分類標籤列 -->
+            <!-- 水平捲動分類膠囊 -->
             <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         </section>
 
@@ -251,7 +251,7 @@
         所有 API Key 與影片整理紀錄皆僅儲存在您的瀏覽器本機（localStorage），不會上傳至第三方伺服器。
     </footer>
 
-    <!-- API 設定 Modal -->
+    <!-- Gemini API 設定 Modal -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md overflow-hidden animate-fade-in">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -291,8 +291,8 @@
                     </label>
                     <select id="modelSelect" class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
                         <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（預設・速度快、額度高）</option>
-                        <option value="gemini-3.5-flash">gemini-3.5-flash（進階分析・品質高）</option>
-                        <option value="gemini-2.5-pro">gemini-2.5-pro（深度推理）</option>
+                        <option value="gemini-3.5-flash">gemini-3.5-flash（進階・理解力更強）</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro（高階・深度分析）</option>
                         <option value="custom">自訂模型名稱...</option>
                     </select>
                 </div>
@@ -316,7 +316,7 @@
                 <button id="cancelSettingsBtn" type="button" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-xl">
                     取消
                 </button>
-                <button id="saveSettingsBtn" type="button" class="px-5 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-sm transition-colors">
+                <button id="saveSettingsBtn" type="button" class="px-5 py-2 text-sm font-semibold text-white bg-yt-red hover:bg-yt-dark rounded-xl shadow-sm transition-colors">
                     儲存設定
                 </button>
             </div>
@@ -334,7 +334,7 @@
                 <button id="cancelDeleteBtn" type="button" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-xl">
                     取消
                 </button>
-                <button id="confirmDeleteBtn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors">
+                <button id="confirmDeleteBtn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-yt-red hover:bg-yt-dark rounded-xl transition-colors">
                     確定刪除
                 </button>
             </div>
@@ -347,1200 +347,1233 @@
     </div>
 
     <script>
-        // ==========================================
-        // 1. 常數與預設設定
-        // ==========================================
-        const STORAGE_KEY_API = 'yt_summarizer_gemini_api_key';
-        const STORAGE_KEY_MODEL = 'yt_summarizer_gemini_model';
-        const STORAGE_KEY_CUSTOM_MODEL = 'yt_summarizer_gemini_custom_model';
-        const STORAGE_KEY_RECORDS = 'yt_summarizer_records_v1';
+        (function () {
+            'use strict';
 
-        const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-        const PRESET_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-pro'];
+            // ==========================================
+            // 1. 常數與預設設定
+            // ==========================================
+            const STORAGE_KEY_API = 'yt_summarizer_gemini_api_key';
+            const STORAGE_KEY_MODEL = 'yt_summarizer_gemini_model';
+            const STORAGE_KEY_CUSTOM_MODEL = 'yt_summarizer_gemini_custom_model';
+            const STORAGE_KEY_RECORDS = 'yt_summarizer_records_v1';
 
-        const CATEGORIES = [
-            '財經投資',
-            '科技與工程',
-            '運動健康',
-            '汽車交通',
-            '生活消費',
-            '知識學習',
-            '娛樂文化',
-            '其他'
-        ];
+            const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+            const PRESET_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-pro'];
 
-        const CATEGORY_STYLES = {
-            '財經投資': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            '科技與工程': 'bg-blue-50 text-blue-700 border-blue-200',
-            '運動健康': 'bg-rose-50 text-rose-700 border-rose-200',
-            '汽車交通': 'bg-amber-50 text-amber-700 border-amber-200',
-            '生活消費': 'bg-teal-50 text-teal-700 border-teal-200',
-            '生活休閒': 'bg-teal-50 text-teal-700 border-teal-200',
-            '知識學習': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-            '娛樂文化': 'bg-purple-50 text-purple-700 border-purple-200',
-            '娛樂影視': 'bg-purple-50 text-purple-700 border-purple-200',
-            '其他': 'bg-gray-100 text-gray-700 border-gray-200'
-        };
-
-        // 首次開啟時的範例資料
-        const SAMPLE_RECORD = {
-            id: 'sample-64R1wSaoL8k',
-            videoId: '64R1wSaoL8k',
-            url: 'https://www.youtube.com/watch?v=64R1wSaoL8k',
-            mode: 'detailed',
-            category: '財經投資',
-            tags: ['0050', '長期投資', '資產配置', '人物專訪'],
-            title: '從朋友家打地鋪、比特幣被洗光、炒股被套牢...他悟出「投資奧義」：不管賺賠，生活別跟著股價跑！｜ft.黃鐙輝',
-            channel: '【CMoney理財寶】官方頻道',
-            summary: '藝人黃鐙輝回顧自己從無收入打地鋪、歷經比特幣挖礦失利與個股套牢，最終轉向長期紀律買進 0050 的心路歷程，強調先顧好本業累積本金、只用閒錢投資、讓生活不受股價波動影響才是健康的投資核心。',
-            topics: [
-                {
-                    title: '投資是放大價值的工具，前提是先有本金與本業',
-                    timestamp: '00:01:44',
-                    summary: '訪談開場黃鐙輝點出多數新手最常犯的錯：把投資當成一夜致富的捷徑。他認為投資只是放大自身價值的槓桿，本業必須先有穩定現金流。',
-                    details: [
-                        '不建議年輕人在沒有本金與穩定收入前，就急著當全職投資者或借錢開槓桿。',
-                        '強調「本業優先」：先在工作上累積實力與第一桶金，再用閒錢讓資產慢慢複利。',
-                        '提醒開槓桿一旦遇上市場反轉，很容易面臨斷頭風險，連帶拖垮原本的生活。'
-                    ]
-                },
-                {
-                    title: '多次高風險投資踩雷的慘痛教訓',
-                    timestamp: '00:18:12',
-                    summary: '黃鐙輝坦承自己在建立正確投資觀念前繳過非常多學費，從加密貨幣到熱門題材股幾乎都踩過雷。',
-                    details: [
-                        '比特幣挖礦踩雷：投入資金參與挖礦公司，最終公司倒閉導致本金幾乎血本無歸。',
-                        '個股長期套牢：曾買進南港輪胎卻套牢長達七年，體會到資金被卡死的機會成本。',
-                        '追高題材股吐回獲利：疫情期間靠口罩股大賺一筆，卻因心態膨脹把獲利全數吐回。'
-                    ]
-                },
-                {
-                    title: '悟出「投資奧義」與 0050 長抱紀律心法',
-                    timestamp: '00:31:52',
-                    summary: '歷經大起大落後，他將核心資金轉向元大台灣50（0050），採取只進不出、有閒錢就分批買進的紀律策略。',
-                    details: [
-                        '不預測短期高低點、不頻繁盯盤，除非有重大資金需求否則絕不輕易賣出。',
-                        '三年前忍住沒花 400 多萬買新車，將資金續放 0050 後資產已翻倍至約 800 萬。',
-                        '設定長期目標將資產雪球滾到 1 億元，以保守年化 5% 報酬率換取被動收入。'
-                    ]
-                }
-            ],
-            mentions: [
-                { label: '受訪人物', items: '黃鐙輝' },
-                { label: '提及投資標的', items: '元大台灣50（0050）、台積電、聯發科、南港輪胎、美德醫、長榮、比特幣' },
-                { label: '提及概念', items: '擦鞋童理論、定期定額、延遲享樂、資產配置' }
-            ],
-            createdAt: Date.now()
-        };
-
-        // 應用程式狀態
-        let records = [];
-        let activeCategory = '全部';
-        let analysisMode = 'ultra';
-        let expandedRecords = new Set();
-        let pendingDeleteId = null;
-        let toastTimer = null;
-
-        // ==========================================
-        // 2. 安全儲存與初始化
-        // ==========================================
-        function safeGetItem(key) {
-            try {
-                return window.localStorage.getItem(key);
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function safeSetItem(key, value) {
-            try {
-                window.localStorage.setItem(key, value);
-                return true;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function escapeHTML(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function migrateDeprecatedModel() {
-            const saved = safeGetItem(STORAGE_KEY_MODEL);
-            if (saved === 'gemini-2.5-flash') {
-                safeSetItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
-            }
-        }
-
-        function loadRecords() {
-            const raw = safeGetItem(STORAGE_KEY_RECORDS);
-            if (raw === null) {
-                records = [SAMPLE_RECORD];
-                saveRecords();
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                records = Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                records = [];
-            }
-        }
-
-        function saveRecords() {
-            safeSetItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-        }
-
-        function getApiKey() {
-            return (safeGetItem(STORAGE_KEY_API) || '').trim();
-        }
-
-        function getModel() {
-            const saved = safeGetItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
-            if (saved === 'gemini-2.5-flash') return DEFAULT_MODEL;
-            if (saved === 'custom') {
-                const custom = (safeGetItem(STORAGE_KEY_CUSTOM_MODEL) || '').trim();
-                return custom || DEFAULT_MODEL;
-            }
-            return saved;
-        }
-
-        // ==========================================
-        // 3. DOMContentLoaded 綁定所有事件
-        // ==========================================
-        document.addEventListener('DOMContentLoaded', function () {
-            migrateDeprecatedModel();
-            loadRecords();
-            bindStaticEvents();
-            updateApiStatusUI();
-            renderCategoryFilters();
-            renderRecords();
-        });
-
-        function bindStaticEvents() {
-            // API 設定 Modal
-            const openSettingsBtn = document.getElementById('openSettingsBtn');
-            const closeSettingsXBtn = document.getElementById('closeSettingsXBtn');
-            const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
-            const saveSettingsBtn = document.getElementById('saveSettingsBtn');
-            const toggleApiKeyBtn = document.getElementById('toggleApiKeyBtn');
-            const modelSelect = document.getElementById('modelSelect');
-            const settingsModal = document.getElementById('settingsModal');
-
-            if (openSettingsBtn) openSettingsBtn.addEventListener('click', openSettingsModal);
-            if (closeSettingsXBtn) closeSettingsXBtn.addEventListener('click', closeSettingsModal);
-            if (cancelSettingsBtn) cancelSettingsBtn.addEventListener('click', closeSettingsModal);
-            if (saveSettingsBtn) saveSettingsBtn.addEventListener('click', saveSettings);
-            if (toggleApiKeyBtn) toggleApiKeyBtn.addEventListener('click', toggleApiKeyVisibility);
-            if (modelSelect) modelSelect.addEventListener('change', toggleCustomModelInput);
-            if (settingsModal) {
-                settingsModal.addEventListener('click', function (e) {
-                    if (e.target === settingsModal) closeSettingsModal();
-                });
-            }
-
-            // 刪除確認 Modal
-            const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-            const deleteModal = document.getElementById('deleteModal');
-            if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteModal);
-            if (confirmDeleteBtn) confirmDeleteBtn.addEventListener('click', confirmDelete);
-            if (deleteModal) {
-                deleteModal.addEventListener('click', function (e) {
-                    if (e.target === deleteModal) closeDeleteModal();
-                });
-            }
-
-            // 備份與匯出下拉選單
-            const backupMenuBtn = document.getElementById('backupMenuBtn');
-            const backupDropdown = document.getElementById('backupDropdown');
-            const exportMdBtn = document.getElementById('exportMdBtn');
-            const exportJsonBtn = document.getElementById('exportJsonBtn');
-            const importJsonBtn = document.getElementById('importJsonBtn');
-            const importFileInput = document.getElementById('importFileInput');
-
-            if (backupMenuBtn && backupDropdown) {
-                backupMenuBtn.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    backupDropdown.classList.toggle('hidden');
-                });
-                document.addEventListener('click', function () {
-                    backupDropdown.classList.add('hidden');
-                });
-            }
-            if (exportMdBtn) exportMdBtn.addEventListener('click', exportMarkdown);
-            if (exportJsonBtn) exportJsonBtn.addEventListener('click', exportJSON);
-            if (importJsonBtn && importFileInput) {
-                importJsonBtn.addEventListener('click', function () {
-                    importFileInput.click();
-                });
-                importFileInput.addEventListener('change', handleImportJSON);
-            }
-
-            // 表單與網址輸入
-            const analyzeForm = document.getElementById('analyzeForm');
-            const youtubeUrlInput = document.getElementById('youtubeUrlInput');
-            const clearUrlBtn = document.getElementById('clearUrlBtn');
-            const closeErrorBtn = document.getElementById('closeErrorBtn');
-            const modeUltraBtn = document.getElementById('modeUltraBtn');
-            const modeDetailedBtn = document.getElementById('modeDetailedBtn');
-            const modeConciseBtn = document.getElementById('modeConciseBtn');
-            const searchInput = document.getElementById('searchInput');
-
-            if (analyzeForm) analyzeForm.addEventListener('submit', handleAnalyzeSubmit);
-            if (youtubeUrlInput) youtubeUrlInput.addEventListener('input', toggleClearUrlBtn);
-            if (clearUrlBtn) clearUrlBtn.addEventListener('click', clearUrlInput);
-            if (closeErrorBtn) closeErrorBtn.addEventListener('click', hideError);
-            if (modeUltraBtn) modeUltraBtn.addEventListener('click', function () { setAnalysisMode('ultra'); });
-            if (modeDetailedBtn) modeDetailedBtn.addEventListener('click', function () { setAnalysisMode('detailed'); });
-            if (modeConciseBtn) modeConciseBtn.addEventListener('click', function () { setAnalysisMode('concise'); });
-            if (searchInput) searchInput.addEventListener('input', renderRecords);
-        }
-
-        // ==========================================
-        // 4. API 設定 Modal 控制
-        // ==========================================
-        function updateApiStatusUI() {
-            const dot = document.getElementById('apiStatusDot');
-            if (!dot) return;
-            if (getApiKey()) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
-                dot.title = 'API Key 已設定';
-            } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-                dot.title = '尚未設定 API Key';
-            }
-        }
-
-        function openSettingsModal() {
-            const apiKeyInput = document.getElementById('apiKeyInput');
-            const modelSelect = document.getElementById('modelSelect');
-            const customInput = document.getElementById('customModelInput');
-            const modal = document.getElementById('settingsModal');
-            if (!modal) return;
-
-            if (apiKeyInput) {
-                apiKeyInput.value = getApiKey();
-                apiKeyInput.type = 'password';
-            }
-
-            const savedModel = safeGetItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
-            const effectiveSaved = savedModel === 'gemini-2.5-flash' ? DEFAULT_MODEL : savedModel;
-
-            if (modelSelect) {
-                modelSelect.value = PRESET_MODELS.includes(effectiveSaved) ? effectiveSaved : 'custom';
-            }
-            if (customInput) {
-                const savedCustom = safeGetItem(STORAGE_KEY_CUSTOM_MODEL) || '';
-                customInput.value = savedCustom || (!PRESET_MODELS.includes(effectiveSaved) && effectiveSaved !== 'custom' ? effectiveSaved : '');
-            }
-
-            toggleCustomModelInput();
-            modal.classList.remove('hidden');
-        }
-
-        function closeSettingsModal() {
-            const modal = document.getElementById('settingsModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function toggleCustomModelInput() {
-            const modelSelect = document.getElementById('modelSelect');
-            const wrapper = document.getElementById('customModelWrapper');
-            if (!modelSelect || !wrapper) return;
-            if (modelSelect.value === 'custom') {
-                wrapper.classList.remove('hidden');
-            } else {
-                wrapper.classList.add('hidden');
-            }
-        }
-
-        function toggleApiKeyVisibility() {
-            const input = document.getElementById('apiKeyInput');
-            if (!input) return;
-            input.type = input.type === 'password' ? 'text' : 'password';
-        }
-
-        function saveSettings() {
-            const apiKeyInput = document.getElementById('apiKeyInput');
-            const modelSelect = document.getElementById('modelSelect');
-            const customModelInput = document.getElementById('customModelInput');
-
-            const key = apiKeyInput ? apiKeyInput.value.trim() : '';
-            const model = modelSelect ? modelSelect.value : DEFAULT_MODEL;
-            const customModel = customModelInput ? customModelInput.value.trim() : '';
-
-            safeSetItem(STORAGE_KEY_API, key);
-            if (model === 'custom') {
-                safeSetItem(STORAGE_KEY_MODEL, 'custom');
-                safeSetItem(STORAGE_KEY_CUSTOM_MODEL, customModel || DEFAULT_MODEL);
-            } else {
-                safeSetItem(STORAGE_KEY_MODEL, model);
-            }
-
-            updateApiStatusUI();
-            closeSettingsModal();
-            showToast(key ? 'API 設定已儲存' : '已清除 API Key');
-        }
-
-        // ==========================================
-        // 5. YouTube 網址解析與時間軸換算
-        // ==========================================
-        function toggleClearUrlBtn() {
-            const input = document.getElementById('youtubeUrlInput');
-            const clearBtn = document.getElementById('clearUrlBtn');
-            if (!input || !clearBtn) return;
-            if (input.value.trim().length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-        }
-
-        function clearUrlInput() {
-            const input = document.getElementById('youtubeUrlInput');
-            if (!input) return;
-            input.value = '';
-            toggleClearUrlBtn();
-            hideError();
-            input.focus();
-        }
-
-        function extractYouTubeId(rawUrl) {
-            if (!rawUrl) return null;
-            const trimmed = rawUrl.trim();
-            try {
-                const parsed = new URL(trimmed);
-                const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
-
-                if (host === 'youtu.be') {
-                    const id = parsed.pathname.split('/').filter(Boolean)[0];
-                    if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
-                }
-
-                if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host.endsWith('.youtube.com')) {
-                    const vParam = parsed.searchParams.get('v');
-                    if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
-
-                    const segments = parsed.pathname.split('/').filter(Boolean);
-                    if (segments.length >= 2 && ['live', 'shorts', 'embed', 'v'].includes(segments[0])) {
-                        if (/^[a-zA-Z0-9_-]{11}$/.test(segments[1])) return segments[1];
-                    }
-                }
-            } catch (e) {
-                // fallback to regex
-            }
-
-            const patterns = [
-                /(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?.*v=|live\/|shorts\/|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
-                /[?&]v=([a-zA-Z0-9_-]{11})/
+            const CATEGORIES = [
+                '財經投資',
+                '科技與工程',
+                '運動健康',
+                '汽車與交通',
+                '生活風格',
+                '知識學習',
+                '娛樂影音',
+                '其他'
             ];
-            for (let i = 0; i < patterns.length; i++) {
-                const match = trimmed.match(patterns[i]);
-                if (match && match[1]) return match[1];
-            }
-            return null;
-        }
 
-        function parseTimestampToSeconds(ts) {
-            if (!ts) return 0;
-            const clean = String(ts).replace(/[\[\]\s]/g, '');
-            const parts = clean.split(':').map(Number);
-            if (parts.some(isNaN)) return 0;
-            if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-            if (parts.length === 2) return parts[0] * 60 + parts[1];
-            if (parts.length === 1) return parts[0];
-            return 0;
-        }
-
-        // ==========================================
-        // 6. Gemini API 呼叫與分析流程
-        // ==========================================
-        function setAnalysisMode(mode) {
-            analysisMode = (mode === 'concise' || mode === 'detailed') ? mode : 'ultra';
-            const ultraBtn = document.getElementById('modeUltraBtn');
-            const detailedBtn = document.getElementById('modeDetailedBtn');
-            const conciseBtn = document.getElementById('modeConciseBtn');
-            const hint = document.getElementById('modeHintText');
-            if (!ultraBtn || !detailedBtn || !conciseBtn || !hint) return;
-
-            const inactiveCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all text-gray-600 hover:text-gray-900';
-            const activeNormalCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-gray-900 shadow-sm';
-            const activeUltraCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-red-700 shadow-sm ring-1 ring-red-200';
-
-            ultraBtn.className = analysisMode === 'ultra' ? activeUltraCls : inactiveCls;
-            detailedBtn.className = analysisMode === 'detailed' ? activeNormalCls : inactiveCls;
-            conciseBtn.className = analysisMode === 'concise' ? activeNormalCls : inactiveCls;
-
-            if (analysisMode === 'ultra') {
-                hint.textContent = '極致深研（上限 32,768 tokens）：逐字級拆解全片 12～25+ 個話題、完整數據推論與講者原話金句，絕不省略任何段落或 Q&A。';
-            } else if (analysisMode === 'detailed') {
-                hint.textContent = '完整詳解（上限 16,384 tokens）：依時間軸完整拆解每個主要話題、脈絡說明與 3～6 條細項重點。';
-            } else {
-                hint.textContent = '精簡重點（上限 4,096 tokens）：快速萃取出 3～5 個核心重點，適合短影片或快速瀏覽。';
-            }
-        }
-
-        function getModeDisplayName(mode) {
-            if (mode === 'ultra') return '極致深研';
-            if (mode === 'concise') return '精簡重點';
-            return '完整詳解';
-        }
-
-        async function handleAnalyzeSubmit(event) {
-            event.preventDefault();
-            hideError();
-
-            const apiKey = getApiKey();
-            if (!apiKey) {
-                showError('尚未設定 Gemini API Key', '請先點擊右上角的「API 設定」貼上您的金鑰。');
-                openSettingsModal();
-                return;
-            }
-
-            const input = document.getElementById('youtubeUrlInput');
-            const rawUrl = input ? input.value.trim() : '';
-            const videoId = extractYouTubeId(rawUrl);
-            if (!videoId) {
-                showError('網址格式不正確', '請貼上有效的 YouTube 影片連結（支援 watch、youtu.be、/live/、/shorts/ 與 m.youtube.com）。');
-                return;
-            }
-
-            const normalizedUrl = 'https://www.youtube.com/watch?v=' + videoId;
-            const loadingMsg = analysisMode === 'ultra'
-                ? '正在透過 Gemini 進行極致深研與逐字級筆記整理...'
-                : (analysisMode === 'detailed'
-                    ? '正在透過 Gemini 深度讀取並逐段整理影片內容...'
-                    : '正在透過 Gemini 快速萃取影片重點...');
-            setLoading(true, loadingMsg);
-
-            try {
-                const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel(), analysisMode);
-                const newId = 'rec-' + Date.now();
-                const newRecord = {
-                    id: newId,
-                    videoId: videoId,
-                    url: normalizedUrl,
-                    mode: analysisMode,
-                    category: CATEGORIES.includes(result.category) ? result.category : '其他',
-                    tags: Array.isArray(result.tags) ? result.tags.slice(0, 5) : [],
-                    title: result.title || '未命名影片',
-                    channel: result.channel || '',
-                    summary: result.summary || '',
-                    topics: Array.isArray(result.topics) ? result.topics : [],
-                    mentions: Array.isArray(result.mentions) ? result.mentions : [],
-                    createdAt: Date.now()
-                };
-
-                records.unshift(newRecord);
-                expandedRecords.add(newId);
-                saveRecords();
-
-                if (input) input.value = '';
-                toggleClearUrlBtn();
-                activeCategory = '全部';
-                renderCategoryFilters();
-                renderRecords();
-                showToast('影片「' + getModeDisplayName(analysisMode) + '」整理完成！');
-            } catch (err) {
-                showError('分析影片時發生錯誤', (err && err.message) ? err.message : '請確認 API Key 是否正確、影片是否為公開狀態，或稍後再試。');
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        async function reanalyzeRecord(id) {
-            const rec = records.find(function (r) { return r.id === id; });
-            if (!rec) return;
-            hideError();
-
-            const apiKey = getApiKey();
-            if (!apiKey) {
-                showError('尚未設定 Gemini API Key', '請先點擊右上角的「API 設定」貼上您的金鑰。');
-                openSettingsModal();
-                return;
-            }
-
-            const normalizedUrl = 'https://www.youtube.com/watch?v=' + rec.videoId;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            const shortTitle = (rec.title || '').slice(0, 18);
-            setLoading(true, '正在以「' + getModeDisplayName(analysisMode) + '」模式重新解析《' + shortTitle + '...》');
-                saveRecords();
-                renderCategoryFilters();
-                renderRecords();
-                showToast('已完成重新解析並更新筆記！');
-            } catch (err) {
-                showError('重新解析時發生錯誤', (err && err.message) ? err.message : '請確認 API Key 或稍後再試。');
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        function parseCleanJSON(text) {
-            const cleaned = String(text || '')
-                .replace(/^```(?:json)?\s*/i, '')
-                .replace(/\s*```$/i, '')
-                .trim();
-            return JSON.parse(cleaned);
-        }
-
-        async function callGeminiForYouTube(youtubeUrl, apiKey, model, mode) {
-            const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
-            const maxTokens = mode === 'ultra' ? 32768 : (mode === 'detailed' ? 16384 : 4096);
-
-            let promptText = '';
-            if (mode === 'ultra') {
-                promptText =
-                    '你是一位極度嚴謹、專業的「逐字級研究筆記師」。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成極度詳盡的結構化 JSON。\n' +
-                    '【最高原則：嚴禁省略任何段落、Q&A、數據、案例、標的或推論細節！】\n' +
-                    '請依照影片時間軸，從頭到尾極細緻拆解全片「每一個獨立話題／段落」（若是 30～60 分鐘以上的長影片或直播，應拆解出 12～25 個以上完整段落，包含開場、每個子題、個股／案例分析、觀眾 Q&A 問答與結尾總結）：\n' +
-                    '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
-                    '2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。\n' +
-                    '3. title：影片的完整標題。\n' +
-                    '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
-                    '5. summary：用 2 到 4 句話完整歸納這支影片的核心主旨、關鍵結論與實戰價值。\n' +
-                    '6. topics：依時間順序完整列出影片中討論到的「每一個話題」，每個話題物件必須包含：\n' +
-                    '   - title：具體明確的話題標題。\n' +
-                    '   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
-                    '   - summary：3 到 5 句完整的脈絡說明段落，清楚交代背景、討論原因、前後因果與核心觀點。\n' +
-                    '   - details：字串陣列，每個話題必須極度詳實地記錄 5 到 10 條以上的具體細節，包含所有提及的論點、具體數據與百分比、價格／點位、投資標的或技術指標、操作條件、正反案例比較與推論過程。\n' +
-                    '   - quotes：字串陣列，精選 1 到 3 句該段落講者的「原話金句摘錄」或最具代表性的關鍵表述。\n' +
-                    '7. mentions：完整列出影片中提到的所有重要人物、投資標的、工具、地點、商品、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
-            } else if (mode === 'detailed') {
-                promptText =
-                    '你是一位極度細心且專業的影片內容筆記整理師。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成結構化 JSON。\n' +
-                    '請依照影片時間軸，從頭到尾完整拆解出「每一個主要話題／段落」（長影片或直播應拆解出 8～15 個話題，不可遺漏後半段與 Q&A）：\n' +
-                    '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
-                    '2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。\n' +
-                    '3. title：影片的完整標題。\n' +
-                    '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
-                    '5. summary：用 2 到 3 句話寫出這支影片的核心主旨與整體結論。\n' +
-                    '6. topics：依時間順序完整列出影片中討論到的主要話題，每個話題物件必須包含：\n' +
-                    '   - title：具體明確的話題標題。\n' +
-                    '   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
-                    '   - summary：2 到 4 句完整的說明段落，清楚交代背景脈絡與核心觀點。\n' +
-                    '   - details：字串陣列，記錄 3 到 6 條具體細節，包含操作條件、數據、案例與推論。\n' +
-                    '   - quotes：可選字串陣列，若該段有經典金句可摘錄 1 句，否則回傳空陣列。\n' +
-                    '7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
-            } else {
-                promptText =
-                    '請觀看並分析這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成精簡的結構化 JSON：\n' +
-                    '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
-                    '2. tags：提供 2 到 4 個簡短精準的關鍵字標籤（不需加 # 符號）。\n' +
-                    '3. title：影片的完整標題。\n' +
-                    '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
-                    '5. summary：用 1 到 2 句話寫出這支影片的核心結論。\n' +
-                    '6. topics：列出 3 到 5 個最核心的重點段落，每個物件包含：\n' +
-                    '   - title：簡短明確的重點標題。\n' +
-                    '   - timestamp：關鍵時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
-                    '   - summary：1 到 2 句精煉說明。\n' +
-                    '   - details：1 到 2 條補充細節或案例。\n' +
-                    '   - quotes：回傳空陣列即可。\n' +
-                    '7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
-            }
-
-            const payload = {
-                contents: [
-                    {
-                        parts: [
-                            { fileData: { fileUri: youtubeUrl } },
-                            { text: promptText }
-                        ]
-                    }
-                ],
-                generationConfig: {
-                    temperature: 0.3,
-                    maxOutputTokens: maxTokens,
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: 'OBJECT',
-                        properties: {
-                            category: { type: 'STRING' },
-                            tags: { type: 'ARRAY', items: { type: 'STRING' } },
-                            title: { type: 'STRING' },
-                            channel: { type: 'STRING' },
-                            summary: { type: 'STRING' },
-                            topics: {
-                                type: 'ARRAY',
-                                items: {
-                                    type: 'OBJECT',
-                                    properties: {
-                                        title: { type: 'STRING' },
-                                        timestamp: { type: 'STRING' },
-                                        summary: { type: 'STRING' },
-                                        details: { type: 'ARRAY', items: { type: 'STRING' } },
-                                        quotes: { type: 'ARRAY', items: { type: 'STRING' } }
-                                    },
-                                    required: ['title', 'summary', 'details']
-                                }
-                            },
-                            mentions: {
-                                type: 'ARRAY',
-                                items: {
-                                    type: 'OBJECT',
-                                    properties: {
-                                        label: { type: 'STRING' },
-                                        items: { type: 'STRING' }
-                                    },
-                                    required: ['label', 'items']
-                                }
-                            }
-                        },
-                        required: ['category', 'tags', 'title', 'summary', 'topics']
-                    }
-                }
+            // 向下相容舊分類名稱對應表
+            const LEGACY_CATEGORY_MAP = {
+                '汽車交通': '汽車與交通',
+                '生活消費': '生活風格',
+                '生活休閒': '生活風格',
+                '娛樂文化': '娛樂影音',
+                '娛樂影視': '娛樂影音'
             };
 
-            const delays = [1000, 2000, 4000];
-            let lastError = null;
+            const CATEGORY_STYLES = {
+                '財經投資': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                '科技與工程': 'bg-blue-50 text-blue-700 border-blue-200',
+                '運動健康': 'bg-rose-50 text-rose-700 border-rose-200',
+                '汽車與交通': 'bg-amber-50 text-amber-700 border-amber-200',
+                '生活風格': 'bg-teal-50 text-teal-700 border-teal-200',
+                '知識學習': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                '娛樂影音': 'bg-purple-50 text-purple-700 border-purple-200',
+                '其他': 'bg-gray-100 text-gray-700 border-gray-200'
+            };
 
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
+            // 應用程式狀態
+            let records = [];
+            let activeCategory = '全部';
+            let analysisMode = 'deep'; // 'deep' | 'detailed' | 'concise'
+            let expandedRecords = new Set();
+            let pendingDeleteId = null;
+            let toastTimer = null;
+
+            // ==========================================
+            // 2. 安全儲存與輔助工具
+            // ==========================================
+            function safeGetItem(key) {
                 try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                        const errMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + response.status);
-                        if (response.status === 400 || response.status === 403 || response.status === 404) {
-                            throw new Error('API 回應錯誤：' + errMsg + '（請檢查 API Key 權限、模型名稱或確認影片為公開狀態）');
-                        }
-                        throw new Error(errMsg);
-                    }
-
-                    const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-                    if (!text) {
-                        throw new Error('模型未回傳有效內容，該影片可能受限或無法存取。');
-                    }
-
-                    return parseCleanJSON(text);
-                } catch (err) {
-                    lastError = err;
-                    if (err && err.message && err.message.indexOf('API 回應錯誤') !== -1) {
-                        throw err;
-                    }
-                    if (attempt < delays.length) {
-                        await new Promise(function (res) { setTimeout(res, delays[attempt]); });
-                    }
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return null;
                 }
             }
 
-            throw lastError || new Error('無法連線至 Gemini API，請檢查網路狀態。');
-        }
-
-        // ==========================================
-        // 7. 渲染分類列與影片卡片
-        // ==========================================
-        function renderCategoryFilters() {
-            const container = document.getElementById('categoryFilterBar');
-            if (!container) return;
-
-            const counts = { '全部': records.length };
-            CATEGORIES.forEach(function (cat) { counts[cat] = 0; });
-            records.forEach(function (r) {
-                const c = CATEGORIES.includes(r.category) ? r.category : '其他';
-                counts[c] = (counts[c] || 0) + 1;
-            });
-
-            const allTabs = ['全部'].concat(CATEGORIES);
-            container.innerHTML = allTabs.map(function (cat) {
-                const isActive = activeCategory === cat;
-                const count = counts[cat] || 0;
-                const activeCls = isActive
-                    ? 'bg-gray-900 text-white border-gray-900'
-                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50';
-                const countCls = isActive ? 'text-gray-300' : 'text-gray-400';
-                return '<button type="button" onclick="selectCategory(\'' + escapeHTML(cat) + '\')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors shrink-0 ' + activeCls + '">' +
-                    '<span>' + escapeHTML(cat) + '</span>' +
-                    '<span class="text-xs ' + countCls + '">' + count + '</span>' +
-                    '</button>';
-            }).join('');
-        }
-
-        function selectCategory(cat) {
-            activeCategory = cat;
-            renderCategoryFilters();
-            renderRecords();
-        }
-
-        function toggleTopicsExpand(id) {
-            if (expandedRecords.has(id)) {
-                expandedRecords.delete(id);
-            } else {
-                expandedRecords.add(id);
-            }
-            renderRecords();
-        }
-
-        function renderRecords() {
-            const listEl = document.getElementById('recordsList');
-            const emptyEl = document.getElementById('emptyState');
-            const countEl = document.getElementById('recordCountText');
-            const searchEl = document.getElementById('searchInput');
-            if (!listEl || !emptyEl || !countEl) return;
-
-            const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
-
-            const filtered = records.filter(function (rec) {
-                if (!rec) return false;
-                if (activeCategory !== '全部' && rec.category !== activeCategory) {
+            function safeSetItem(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                    return true;
+                } catch (e) {
                     return false;
                 }
-                if (!query) return true;
+            }
 
-                const topicsArr = Array.isArray(rec.topics) ? rec.topics : (Array.isArray(rec.sections) ? rec.sections : []);
-                const legacyArr = Array.isArray(rec.keyPoints) ? rec.keyPoints : (Array.isArray(rec.points) ? rec.points : []);
-                const mentionsArr = Array.isArray(rec.mentions) ? rec.mentions : [];
+            function escapeHTML(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
 
-                const topicsText = topicsArr.map(function (t) {
-                    const detailsStr = Array.isArray(t.details) ? t.details.join(' ') : '';
-                    const quotesStr = Array.isArray(t.quotes) ? t.quotes.join(' ') : '';
-                    return (t.title || '') + ' ' + (t.summary || '') + ' ' + detailsStr + ' ' + quotesStr;
-                });
-                const legacyText = legacyArr.map(function (k) {
-                    return (k.subtitle || k.title || '') + ' ' + (k.content || k.text || '');
-                });
-                const mentionsText = mentionsArr.map(function (m) {
-                    return (m.label || '') + ' ' + (m.items || '');
-                });
+            function normalizeCategory(cat) {
+                if (!cat) return '其他';
+                if (CATEGORIES.includes(cat)) return cat;
+                if (LEGACY_CATEGORY_MAP[cat]) return LEGACY_CATEGORY_MAP[cat];
+                return '其他';
+            }
 
-                const haystack = [
-                    rec.title || '',
-                    rec.channel || '',
-                    rec.category || '',
-                    rec.summary || '',
-                    (Array.isArray(rec.tags) ? rec.tags.join(' ') : ''),
-                    topicsText.join(' '),
-                    legacyText.join(' '),
-                    mentionsText.join(' ')
-                ].join(' ').toLowerCase();
+            function migrateDeprecatedModel() {
+                try {
+                    const saved = safeGetItem(STORAGE_KEY_MODEL);
+                    if (saved === 'gemini-2.5-flash') {
+                        safeSetItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
 
-                return haystack.indexOf(query) !== -1;
+            function loadRecords() {
+                try {
+                    const raw = safeGetItem(STORAGE_KEY_RECORDS);
+                    if (!raw) {
+                        records = [];
+                        return;
+                    }
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        records = parsed.filter(Boolean).map(function (r) {
+                            r.category = normalizeCategory(r.category);
+                            return r;
+                        });
+                        if (records.length > 0 && records[0].id) {
+                            expandedRecords.add(records[0].id);
+                        }
+                    } else {
+                        records = [];
+                    }
+                } catch (e) {
+                    records = [];
+                }
+            }
+
+            function saveRecords() {
+                try {
+                    safeSetItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+                } catch (e) {
+                    // ignore quota errors
+                }
+            }
+
+            function getApiKey() {
+                return (safeGetItem(STORAGE_KEY_API) || '').trim();
+            }
+
+            function getModel() {
+                const saved = safeGetItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
+                if (saved === 'gemini-2.5-flash') return DEFAULT_MODEL;
+                if (saved === 'custom') {
+                    const custom = (safeGetItem(STORAGE_KEY_CUSTOM_MODEL) || '').trim();
+                    return custom || DEFAULT_MODEL;
+                }
+                return saved;
+            }
+
+            // ==========================================
+            // 3. DOMContentLoaded 安全初始化與事件綁定
+            // ==========================================
+            document.addEventListener('DOMContentLoaded', function () {
+                try {
+                    migrateDeprecatedModel();
+                    loadRecords();
+                    bindStaticEvents();
+                    updateApiStatusUI();
+                    setAnalysisMode('deep');
+                    renderCategoryFilters();
+                    renderRecords();
+                } catch (err) {
+                    showError('初始化發生異常', '部分資料載入失敗，但您仍可正常設定 API Key 與分析新影片。');
+                }
             });
 
-            countEl.textContent = '顯示 ' + filtered.length + ' / 共 ' + records.length + ' 筆紀錄';
+            function bindStaticEvents() {
+                // API 設定 Modal
+                const openSettingsBtn = document.getElementById('openSettingsBtn');
+                const closeSettingsXBtn = document.getElementById('closeSettingsXBtn');
+                const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+                const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+                const toggleApiKeyBtn = document.getElementById('toggleApiKeyBtn');
+                const modelSelect = document.getElementById('modelSelect');
+                const settingsModal = document.getElementById('settingsModal');
 
-            if (filtered.length === 0) {
-                listEl.innerHTML = '';
-                emptyEl.classList.remove('hidden');
-            } else {
-                emptyEl.classList.add('hidden');
-                listEl.innerHTML = filtered.map(buildCardHTML).join('');
-            }
-        }
+                if (openSettingsBtn) openSettingsBtn.addEventListener('click', openSettingsModal);
+                if (closeSettingsXBtn) closeSettingsXBtn.addEventListener('click', closeSettingsModal);
+                if (cancelSettingsBtn) cancelSettingsBtn.addEventListener('click', closeSettingsModal);
+                if (saveSettingsBtn) saveSettingsBtn.addEventListener('click', saveSettings);
+                if (toggleApiKeyBtn) toggleApiKeyBtn.addEventListener('click', toggleApiKeyVisibility);
+                if (modelSelect) modelSelect.addEventListener('change', toggleCustomModelInput);
+                if (settingsModal) {
+                    settingsModal.addEventListener('click', function (e) {
+                        if (e.target === settingsModal) closeSettingsModal();
+                    });
+                }
 
-        function buildCardHTML(rec) {
-            const safeId = escapeHTML(rec.id || '');
-            const safeVideoId = escapeHTML(rec.videoId || '');
-            const safeUrl = escapeHTML(rec.url || ('https://www.youtube.com/watch?v=' + safeVideoId));
-            const badgeStyle = CATEGORY_STYLES[rec.category] || CATEGORY_STYLES['其他'];
-            const thumbUrl = 'https://img.youtube.com/vi/' + safeVideoId + '/hqdefault.jpg';
-            const fallbackThumb = 'https://placehold.co/480x270/f3f4f6/6b7280?text=YouTube';
+                // 刪除確認 Modal
+                const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+                const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+                const deleteModal = document.getElementById('deleteModal');
+                if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+                if (confirmDeleteBtn) confirmDeleteBtn.addEventListener('click', confirmDelete);
+                if (deleteModal) {
+                    deleteModal.addEventListener('click', function (e) {
+                        if (e.target === deleteModal) closeDeleteModal();
+                    });
+                }
 
-            const tagsHTML = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
-                const cleanTag = String(t || '').replace(/^#/, '');
-                return '<span class="inline-block px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-md">#' + escapeHTML(cleanTag) + '</span>';
-            }).join('');
+                // 備份與匯出選單
+                const backupMenuBtn = document.getElementById('backupMenuBtn');
+                const backupDropdown = document.getElementById('backupDropdown');
+                const exportMdBtn = document.getElementById('exportMdBtn');
+                const exportJsonBtn = document.getElementById('exportJsonBtn');
+                const importJsonBtn = document.getElementById('importJsonBtn');
+                const importFileInput = document.getElementById('importFileInput');
 
-            // 支援新版 topics/sections 與向下相容舊版 keyPoints/points
-            const topicsList = Array.isArray(rec.topics) ? rec.topics : (Array.isArray(rec.sections) ? rec.sections : []);
-            const legacyList = Array.isArray(rec.keyPoints) ? rec.keyPoints : (Array.isArray(rec.points) ? rec.points : []);
-            const hasTopics = topicsList.length > 0;
-            const totalItems = hasTopics ? topicsList.length : legacyList.length;
+                if (backupMenuBtn && backupDropdown) {
+                    backupMenuBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        backupDropdown.classList.toggle('hidden');
+                    });
+                    document.addEventListener('click', function () {
+                        backupDropdown.classList.add('hidden');
+                    });
+                }
+                if (exportMdBtn) exportMdBtn.addEventListener('click', exportMarkdown);
+                if (exportJsonBtn) exportJsonBtn.addEventListener('click', exportJSON);
+                if (importJsonBtn && importFileInput) {
+                    importJsonBtn.addEventListener('click', function () {
+                        importFileInput.click();
+                    });
+                    importFileInput.addEventListener('change', handleImportJSON);
+                }
 
-            const modeLabel = hasTopics
-                ? (rec.mode === 'ultra'
-                    ? ('極致深研 · 共 ' + totalItems + ' 個話題')
-                    : (rec.mode === 'concise'
-                        ? ('精簡重點 · 共 ' + totalItems + ' 個段落')
-                        : ('完整詳解 · 共 ' + totalItems + ' 個話題')))
-                : ('舊版摘要 · 共 ' + totalItems + ' 點（可按重新解析升級）');
-            const modeBadgeCls = rec.mode === 'ultra'
-                ? 'text-red-700 bg-red-50 border-red-200'
-                : 'text-gray-600 bg-gray-100 border-gray-200/80';
+                // 表單、模式切換與搜尋
+                const analyzeForm = document.getElementById('analyzeForm');
+                const youtubeUrlInput = document.getElementById('youtubeUrlInput');
+                const clearUrlBtn = document.getElementById('clearUrlBtn');
+                const closeErrorBtn = document.getElementById('closeErrorBtn');
+                const modeDeepBtn = document.getElementById('modeDeepBtn');
+                const modeDetailedBtn = document.getElementById('modeDetailedBtn');
+                const modeConciseBtn = document.getElementById('modeConciseBtn');
+                const searchInput = document.getElementById('searchInput');
 
-            const isExpanded = expandedRecords.has(rec.id);
-            const PREVIEW_LIMIT = 3;
-            let contentListHTML = '';
+                if (analyzeForm) analyzeForm.addEventListener('submit', handleAnalyzeSubmit);
+                if (youtubeUrlInput) youtubeUrlInput.addEventListener('input', toggleClearUrlBtn);
+                if (clearUrlBtn) clearUrlBtn.addEventListener('click', clearUrlInput);
+                if (closeErrorBtn) closeErrorBtn.addEventListener('click', hideError);
+                if (modeDeepBtn) modeDeepBtn.addEventListener('click', function () { setAnalysisMode('deep'); });
+                if (modeDetailedBtn) modeDetailedBtn.addEventListener('click', function () { setAnalysisMode('detailed'); });
+                if (modeConciseBtn) modeConciseBtn.addEventListener('click', function () { setAnalysisMode('concise'); });
+                if (searchInput) searchInput.addEventListener('input', renderRecords);
 
-            if (hasTopics) {
-                const visibleTopics = isExpanded ? topicsList : topicsList.slice(0, PREVIEW_LIMIT);
-                const topicsItemsHTML = visibleTopics.map(function (topic, idx) {
-                    let tsBadge = '';
-                    if (topic && topic.timestamp && String(topic.timestamp).trim()) {
-                        const cleanTs = String(topic.timestamp).replace(/[\[\]]/g, '').trim();
-                        const secs = parseTimestampToSeconds(cleanTs);
-                        const jumpUrl = 'https://www.youtube.com/watch?v=' + safeVideoId + '&t=' + secs + 's';
-                        tsBadge = '<a href="' + jumpUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/80 rounded-lg transition-colors shrink-0" title="點擊跳轉至影片 ' + escapeHTML(cleanTs) + '">' +
-                            '<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
-                            escapeHTML(cleanTs) + '</a>';
-                    }
-
-                    const detailsArr = Array.isArray(topic && topic.details) ? topic.details : [];
-                    const detailsHTML = detailsArr.length > 0
-                        ? '<ul class="mt-2.5 space-y-1.5 pl-1">' + detailsArr.map(function (d) {
-                            return '<li class="flex items-start gap-2 text-sm text-gray-700 leading-relaxed">' +
-                                '<span class="w-1.5 h-1.5 rounded-full bg-red-400 mt-2 shrink-0"></span>' +
-                                '<span>' + escapeHTML(d) + '</span>' +
-                                '</li>';
-                        }).join('') + '</ul>'
-                        : '';
-
-                    const quotesArr = Array.isArray(topic && topic.quotes) ? topic.quotes.filter(function (q) { return q && String(q).trim(); }) : [];
-                    const quotesHTML = quotesArr.length > 0
-                        ? '<div class="mt-3 p-3 bg-amber-50/70 border-l-4 border-amber-400 rounded-r-xl space-y-1.5">' +
-                            '<div class="text-xs font-bold text-amber-800">💬 講者原話／金句</div>' +
-                            quotesArr.map(function (q) {
-                                return '<p class="text-sm text-amber-950/90 italic leading-relaxed">「' + escapeHTML(String(q).replace(/^[「"']|[」"']$/g, '')) + '」</p>';
-                            }).join('') +
-                          '</div>'
-                        : '';
-
-                    return '<div class="p-3.5 sm:p-4 bg-white border border-gray-200/90 rounded-xl space-y-2">' +
-                        '<div class="flex items-start justify-between gap-2.5">' +
-                            '<div class="flex items-start gap-2.5 min-w-0">' +
-                                '<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-gray-900 text-white text-xs font-bold shrink-0 mt-0.5">' + (idx + 1) + '</span>' +
-                                '<h5 class="text-sm sm:text-base font-bold text-gray-900 leading-snug">' + escapeHTML(topic.title || '') + '</h5>' +
-                            '</div>' +
-                            tsBadge +
-                        '</div>' +
-                        (topic.summary ? '<p class="text-sm text-gray-700 leading-relaxed pl-0 sm:pl-8">' + escapeHTML(topic.summary) + '</p>' : '') +
-                        '<div class="pl-0 sm:pl-8">' + detailsHTML + quotesHTML + '</div>' +
-                        '</div>';
-                }).join('');
-
-                const toggleBtnHTML = topicsList.length > PREVIEW_LIMIT
-                    ? '<button type="button" onclick="toggleTopicsExpand(\'' + safeId + '\')" class="w-full mt-3 py-2.5 px-4 text-xs sm:text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors flex items-center justify-center gap-1.5">' +
-                        '<span>' + (isExpanded ? '收合部分話題' : ('展開全部 ' + topicsList.length + ' 個完整話題（還有 ' + (topicsList.length - PREVIEW_LIMIT) + ' 個）')) + '</span>' +
-                        '<svg class="w-4 h-4 transition-transform ' + (isExpanded ? 'rotate-180' : '') + '" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>' +
-                      '</button>'
-                    : '';
-
-                contentListHTML = '<div>' +
-                    '<div class="flex items-center justify-between mb-3">' +
-                        '<h4 class="text-xs font-bold text-gray-500 tracking-wider">【完整話題逐段整理】</h4>' +
-                        '<span class="text-xs text-gray-400 font-medium">共 ' + topicsList.length + ' 個話題</span>' +
-                    '</div>' +
-                    '<div class="space-y-3">' + topicsItemsHTML + '</div>' +
-                    toggleBtnHTML +
-                    '</div>';
-            } else {
-                const keyPointsHTML = legacyList.map(function (kp) {
-                    let tsBadge = '';
-                    if (kp && kp.timestamp && String(kp.timestamp).trim()) {
-                        const cleanTs = String(kp.timestamp).replace(/[\[\]]/g, '').trim();
-                        const secs = parseTimestampToSeconds(cleanTs);
-                        const jumpUrl = 'https://www.youtube.com/watch?v=' + safeVideoId + '&t=' + secs + 's';
-                        tsBadge = '<a href="' + jumpUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 text-xs font-mono font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/70 rounded-md transition-colors align-baseline" title="點擊跳轉至影片 ' + escapeHTML(cleanTs) + '">' +
-                            '<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
-                            escapeHTML(cleanTs) + '</a>';
-                    }
-                    const sub = kp.subtitle || kp.title || '';
-                    const content = kp.content || kp.text || '';
-                    return '<li class="flex items-start gap-2.5 text-sm leading-relaxed text-gray-700">' +
-                        '<span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0"></span>' +
-                        '<div>' + (sub ? '<strong class="font-semibold text-gray-900">' + escapeHTML(sub) + '</strong>：' : '') + escapeHTML(content) + tsBadge + '</div>' +
-                        '</li>';
-                }).join('');
-
-                contentListHTML = '<div>' +
-                    '<h4 class="text-xs font-bold text-gray-500 tracking-wider mb-2.5">【影片重點整理】</h4>' +
-                    '<ul class="space-y-2.5">' + keyPointsHTML + '</ul>' +
-                    '</div>';
-            }
-
-            const mentionsArr = Array.isArray(rec.mentions) ? rec.mentions : [];
-            const mentionsHTML = mentionsArr.length > 0
-                ? '<div class="pt-4 border-t border-gray-200/70">' +
-                    '<h4 class="text-xs font-bold text-gray-500 tracking-wider mb-2">【延伸資訊與提及項目】</h4>' +
-                    '<ul class="space-y-1.5 text-sm text-gray-700">' +
-                    mentionsArr.map(function (m) {
-                        return '<li class="flex items-start gap-2"><span class="text-gray-400">•</span><div><span class="font-semibold text-gray-800">' + escapeHTML(m.label || '') + '</span>：' + escapeHTML(m.items || '') + '</div></li>';
-                    }).join('') +
-                    '</ul></div>'
-                : '';
-
-            const categoryOptions = CATEGORIES.map(function (c) {
-                return '<option value="' + escapeHTML(c) + '"' + (c === rec.category ? ' selected' : '') + '>' + escapeHTML(c) + '</option>';
-            }).join('');
-
-            return '<article class="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden animate-fade-in">' +
-                '<div class="p-4 sm:p-6 flex flex-col md:flex-row gap-4 sm:gap-5 border-b border-gray-100">' +
-                    '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="relative block w-full md:w-56 aspect-video rounded-xl overflow-hidden bg-gray-100 shrink-0 group">' +
-                        '<img src="' + thumbUrl + '" alt="' + escapeHTML(rec.title || '') + '" onerror="this.src=\'' + fallbackThumb + '\'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
-                        '<div class="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors flex items-center justify-center">' +
-                            '<div class="w-10 h-10 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-md">' +
-                                '<svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
-                            '</div>' +
-                        '</div>' +
-                    '</a>' +
-                    '<div class="flex-1 min-w-0 flex flex-col justify-between gap-3">' +
-                        '<div class="space-y-2">' +
-                            '<div class="flex flex-wrap items-center gap-1.5">' +
-                                '<span class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold border rounded-full ' + badgeStyle + '">' + escapeHTML(rec.category || '其他') + '</span>' +
-                                '<span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold border rounded-full ' + modeBadgeCls + '">' + escapeHTML(modeLabel) + '</span>' +
-                                tagsHTML +
-                            '</div>' +
-                            '<h3 class="text-base sm:text-lg font-bold text-gray-900 leading-snug">' + escapeHTML(rec.title || '未命名影片') + '</h3>' +
-                            (rec.channel ? '<p class="text-xs sm:text-sm text-gray-500 font-medium">' + escapeHTML(rec.channel) + '</p>' : '') +
-                        '</div>' +
-                        '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">' +
-                            '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-red-600 hover:text-red-700">' +
-                                '<span>前往 YouTube 觀看</span>' +
-                                '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>' +
-                            '</a>' +
-                            '<div class="flex flex-wrap items-center gap-1.5">' +
-                                '<select onchange="changeRecordCategory(\'' + safeId + '\', this.value)" aria-label="修改分類" class="text-xs text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none">' + categoryOptions + '</select>' +
-                                '<button onclick="reanalyzeRecord(\'' + safeId + '\')" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors" title="用目前選擇的模式與模型重新解析">' +
-                                    '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>' +
-                                    '<span>重新解析</span>' +
-                                '</button>' +
-                                '<button onclick="copyRecordMarkdown(\'' + safeId + '\')" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors" title="複製 Markdown 格式">' +
-                                    '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>' +
-                                    '<span>複製 MD</span>' +
-                                '</button>' +
-                                '<button onclick="requestDeleteRecord(\'' + safeId + '\')" type="button" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="刪除紀錄" aria-label="刪除紀錄">' +
-                                    '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
-                                '</button>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="p-4 sm:p-6 space-y-5 bg-gray-50/40">' +
-                    '<div class="bg-white border border-gray-200/80 rounded-xl p-3.5 sm:p-4">' +
-                        '<h4 class="text-xs font-bold text-gray-500 tracking-wider mb-1.5">【一句話總結】</h4>' +
-                        '<p class="text-sm sm:text-base text-gray-800 leading-relaxed font-medium">' + escapeHTML(rec.summary || '') + '</p>' +
-                    '</div>' +
-                    contentListHTML +
-                    mentionsHTML +
-                '</div>' +
-                '</article>';
-        }
-
-        // ==========================================
-        // 8. 紀錄操作與匯出/匯入
-        // ==========================================
-        function changeRecordCategory(id, newCat) {
-            const rec = records.find(function (r) { return r.id === id; });
-            if (!rec) return;
-            rec.category = newCat;
-            saveRecords();
-            renderCategoryFilters();
-            renderRecords();
-            showToast('已將分類更新為「' + newCat + '」');
-        }
-
-        function requestDeleteRecord(id) {
-            pendingDeleteId = id;
-            const modal = document.getElementById('deleteModal');
-            if (modal) modal.classList.remove('hidden');
-        }
-
-        function closeDeleteModal() {
-            pendingDeleteId = null;
-            const modal = document.getElementById('deleteModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function confirmDelete() {
-            if (!pendingDeleteId) return;
-            records = records.filter(function (r) { return r.id !== pendingDeleteId; });
-            saveRecords();
-            closeDeleteModal();
-            renderCategoryFilters();
-            renderRecords();
-            showToast('已刪除該筆紀錄');
-        }
-
-        function recordToMarkdown(rec) {
-            const tagsStr = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
-                return '#' + String(t || '').replace(/^#/, '');
-            }).join(' ');
-            const titleLine = rec.channel ? (rec.title + '（' + rec.channel + '）') : (rec.title || '未命名影片');
-
-            let md = '**【影片分類】** ' + (rec.category || '其他') + (tagsStr ? ' / ' + tagsStr : '') + '\n';
-            md += '**【影片標題】** ' + titleLine + '\n';
-            md += '**【影片連結】** ' + (rec.url || '') + '\n\n';
-            md += '**【一句話總結】**\n' + (rec.summary || '') + '\n\n';
-
-            const topicsList = Array.isArray(rec.topics) ? rec.topics : (Array.isArray(rec.sections) ? rec.sections : []);
-            const legacyList = Array.isArray(rec.keyPoints) ? rec.keyPoints : (Array.isArray(rec.points) ? rec.points : []);
-
-            if (topicsList.length > 0) {
-                md += '**【完整話題逐段整理】**\n\n';
-                topicsList.forEach(function (topic, idx) {
-                    const ts = topic.timestamp ? (' [' + String(topic.timestamp).replace(/[\[\]]/g, '') + ']') : '';
-                    md += '### ' + (idx + 1) + '. ' + (topic.title || '') + ts + '\n';
-                    if (topic.summary) md += topic.summary + '\n';
-                    if (Array.isArray(topic.details)) {
-                        topic.details.forEach(function (d) { md += '* ' + d + '\n'; });
-                    }
-                    if (Array.isArray(topic.quotes) && topic.quotes.length > 0) {
-                        topic.quotes.forEach(function (q) {
-                            if (q && String(q).trim()) {
-                                md += '> 💬 「' + String(q).replace(/^[「"']|[」"']$/g, '') + '」\n';
-                            }
-                        });
-                    }
-                    md += '\n';
-                });
-            } else {
-                md += '**【影片重點整理】**\n';
-                legacyList.forEach(function (kp) {
-                    const ts = kp.timestamp ? (' [' + String(kp.timestamp).replace(/[\[\]]/g, '') + ']') : '';
-                    const sub = kp.subtitle || kp.title || '';
-                    const content = kp.content || kp.text || '';
-                    md += '* ' + (sub ? '**' + sub + '**：' : '') + content + ts + '\n';
-                });
-            }
-
-            if (Array.isArray(rec.mentions) && rec.mentions.length > 0) {
-                md += '\n**【延伸資訊與提及項目】**\n';
-                rec.mentions.forEach(function (m) {
-                    md += '* **' + (m.label || '') + '**：' + (m.items || '') + '\n';
-                });
-            }
-            return md;
-        }
-
-        function copyRecordMarkdown(id) {
-            const rec = records.find(function (r) { return r.id === id; });
-            if (!rec) return;
-            copyTextToClipboard(recordToMarkdown(rec));
-            showToast('已複製 Markdown 格式到剪貼簿');
-        }
-
-        function copyTextToClipboard(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-            } catch (e) {
-                // ignore
-            }
-            document.body.removeChild(textarea);
-        }
-
-        function downloadFile(filename, content, mimeType) {
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function exportMarkdown() {
-            if (records.length === 0) {
-                showToast('目前沒有可匯出的紀錄');
-                return;
-            }
-            const content = records.map(recordToMarkdown).join('\n---\n\n');
-            const dateStr = new Date().toISOString().slice(0, 10);
-            downloadFile('youtube-summaries-' + dateStr + '.md', content, 'text/markdown;charset=utf-8');
-            showToast('已匯出 Markdown 筆記');
-        }
-
-        function exportJSON() {
-            if (records.length === 0) {
-                showToast('目前沒有可備份的紀錄');
-                return;
-            }
-            const dateStr = new Date().toISOString().slice(0, 10);
-            downloadFile('youtube-summaries-backup-' + dateStr + '.json', JSON.stringify(records, null, 2), 'application/json;charset=utf-8');
-            showToast('已匯出 JSON 備份檔');
-        }
-
-        function handleImportJSON(event) {
-            const file = event.target && event.target.files ? event.target.files[0] : null;
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (!Array.isArray(imported)) throw new Error('格式不符');
-                    const existingIds = new Set(records.map(function (r) { return r.id; }));
-                    let addedCount = 0;
-                    imported.forEach(function (item) {
-                        if (item && item.title && !existingIds.has(item.id)) {
-                            records.push(item);
-                            existingIds.add(item.id);
-                            addedCount++;
+                // 事件委派：分類篩選列與影片卡片內互動
+                const categoryFilterBar = document.getElementById('categoryFilterBar');
+                if (categoryFilterBar) {
+                    categoryFilterBar.addEventListener('click', function (e) {
+                        const btn = e.target.closest('button[data-category]');
+                        if (btn) {
+                            selectCategory(btn.getAttribute('data-category'));
                         }
                     });
-                    records.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                }
+
+                const recordsList = document.getElementById('recordsList');
+                if (recordsList) {
+                    recordsList.addEventListener('click', function (e) {
+                        const actionBtn = e.target.closest('button[data-action]');
+                        if (!actionBtn) return;
+                        const action = actionBtn.getAttribute('data-action');
+                        const id = actionBtn.getAttribute('data-id');
+                        if (!id) return;
+
+                        if (action === 'toggle-expand') toggleTopicsExpand(id);
+                        else if (action === 'reanalyze') reanalyzeRecord(id);
+                        else if (action === 'copy-md') copyRecordMarkdown(id);
+                        else if (action === 'delete') requestDeleteRecord(id);
+                    });
+
+                    recordsList.addEventListener('change', function (e) {
+                        const selectEl = e.target.closest('select[data-action="change-category"]');
+                        if (selectEl) {
+                            const id = selectEl.getAttribute('data-id');
+                            if (id) changeRecordCategory(id, selectEl.value);
+                        }
+                    });
+                }
+            }
+
+            // ==========================================
+            // 4. API 設定 Modal 控制
+            // ==========================================
+            function updateApiStatusUI() {
+                const dot = document.getElementById('apiStatusDot');
+                if (!dot) return;
+                if (getApiKey()) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+                    dot.title = 'API Key 已設定';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                    dot.title = '尚未設定 API Key';
+                }
+            }
+
+            function openSettingsModal() {
+                const apiKeyInput = document.getElementById('apiKeyInput');
+                const modelSelect = document.getElementById('modelSelect');
+                const customInput = document.getElementById('customModelInput');
+                const modal = document.getElementById('settingsModal');
+                if (!modal) return;
+
+                if (apiKeyInput) {
+                    apiKeyInput.value = getApiKey();
+                    apiKeyInput.type = 'password';
+                }
+
+                const savedModel = safeGetItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
+                const effectiveSaved = savedModel === 'gemini-2.5-flash' ? DEFAULT_MODEL : savedModel;
+
+                if (modelSelect) {
+                    modelSelect.value = PRESET_MODELS.includes(effectiveSaved) ? effectiveSaved : 'custom';
+                }
+                if (customInput) {
+                    const savedCustom = safeGetItem(STORAGE_KEY_CUSTOM_MODEL) || '';
+                    customInput.value = savedCustom || (!PRESET_MODELS.includes(effectiveSaved) && effectiveSaved !== 'custom' ? effectiveSaved : '');
+                }
+
+                toggleCustomModelInput();
+                modal.classList.remove('hidden');
+            }
+
+            function closeSettingsModal() {
+                const modal = document.getElementById('settingsModal');
+                if (modal) modal.classList.add('hidden');
+            }
+
+            function toggleCustomModelInput() {
+                const modelSelect = document.getElementById('modelSelect');
+                const wrapper = document.getElementById('customModelWrapper');
+                if (!modelSelect || !wrapper) return;
+                if (modelSelect.value === 'custom') {
+                    wrapper.classList.remove('hidden');
+                } else {
+                    wrapper.classList.add('hidden');
+                }
+            }
+
+            function toggleApiKeyVisibility() {
+                const input = document.getElementById('apiKeyInput');
+                if (!input) return;
+                input.type = input.type === 'password' ? 'text' : 'password';
+            }
+
+            function saveSettings() {
+                const apiKeyInput = document.getElementById('apiKeyInput');
+                const modelSelect = document.getElementById('modelSelect');
+                const customModelInput = document.getElementById('customModelInput');
+
+                const key = apiKeyInput ? apiKeyInput.value.trim() : '';
+                const model = modelSelect ? modelSelect.value : DEFAULT_MODEL;
+                const customModel = customModelInput ? customModelInput.value.trim() : '';
+
+                safeSetItem(STORAGE_KEY_API, key);
+                if (model === 'custom') {
+                    safeSetItem(STORAGE_KEY_MODEL, 'custom');
+                    safeSetItem(STORAGE_KEY_CUSTOM_MODEL, customModel || DEFAULT_MODEL);
+                } else {
+                    safeSetItem(STORAGE_KEY_MODEL, model);
+                }
+
+                updateApiStatusUI();
+                closeSettingsModal();
+                showToast(key ? 'API 設定已儲存' : '已清除 API Key');
+            }
+
+            // ==========================================
+            // 5. YouTube 網址解析與時間軸換算
+            // ==========================================
+            function toggleClearUrlBtn() {
+                const input = document.getElementById('youtubeUrlInput');
+                const clearBtn = document.getElementById('clearUrlBtn');
+                if (!input || !clearBtn) return;
+                if (input.value.trim().length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+            }
+
+            function clearUrlInput() {
+                const input = document.getElementById('youtubeUrlInput');
+                if (!input) return;
+                input.value = '';
+                toggleClearUrlBtn();
+                hideError();
+                input.focus();
+            }
+
+            function extractYouTubeId(rawUrl) {
+                if (!rawUrl) return null;
+                const trimmed = rawUrl.trim();
+                try {
+                    const parsed = new URL(trimmed);
+                    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+
+                    if (host === 'youtu.be') {
+                        const id = parsed.pathname.split('/').filter(Boolean)[0];
+                        if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+                    }
+
+                    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host.endsWith('.youtube.com')) {
+                        const vParam = parsed.searchParams.get('v');
+                        if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
+
+                        const segments = parsed.pathname.split('/').filter(Boolean);
+                        if (segments.length >= 2 && ['live', 'shorts', 'embed', 'v'].includes(segments[0])) {
+                            if (/^[a-zA-Z0-9_-]{11}$/.test(segments[1])) return segments[1];
+                        }
+                    }
+                } catch (e) {
+                    // fallback to regex
+                }
+
+                const patterns = [
+                    /(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?.*v=|live\/|shorts\/|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+                    /[?&]v=([a-zA-Z0-9_-]{11})/
+                ];
+                for (let i = 0; i < patterns.length; i++) {
+                    const match = trimmed.match(patterns[i]);
+                    if (match && match[1]) return match[1];
+                }
+                return null;
+            }
+
+            function parseTimestampToSeconds(ts) {
+                if (!ts) return 0;
+                const clean = String(ts).replace(/[\[\]\s]/g, '');
+                const parts = clean.split(':').map(Number);
+                if (parts.some(isNaN)) return 0;
+                if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+                if (parts.length === 2) return parts[0] * 60 + parts[1];
+                if (parts.length === 1) return parts[0];
+                return 0;
+            }
+
+            // ==========================================
+            // 6. Gemini API 呼叫與分析流程
+            // ==========================================
+            function setAnalysisMode(mode) {
+                analysisMode = (mode === 'concise' || mode === 'detailed') ? mode : 'deep';
+                const deepBtn = document.getElementById('modeDeepBtn');
+                const detailedBtn = document.getElementById('modeDetailedBtn');
+                const conciseBtn = document.getElementById('modeConciseBtn');
+                const hint = document.getElementById('modeHintText');
+                if (!deepBtn || !detailedBtn || !conciseBtn || !hint) return;
+
+                const inactiveCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all text-gray-600 hover:text-gray-900';
+                const activeNormalCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-gray-900 shadow-sm';
+                const activeDeepCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-red-700 shadow-sm ring-1 ring-red-200';
+
+                deepBtn.className = analysisMode === 'deep' ? activeDeepCls : inactiveCls;
+                detailedBtn.className = analysisMode === 'detailed' ? activeNormalCls : inactiveCls;
+                conciseBtn.className = analysisMode === 'concise' ? activeNormalCls : inactiveCls;
+
+                if (analysisMode === 'deep') {
+                    hint.textContent = '極致深研（32,768 tokens）：依時間軸逐字級拆解所有話題、數據推論、案例與 1～3 句講者原話金句。';
+                } else if (analysisMode === 'detailed') {
+                    hint.textContent = '完整詳解（16,384 tokens）：依時間軸完整拆解每個話題、脈絡說明與 3～6 條細項重點。';
+                } else {
+                    hint.textContent = '精簡重點（4,096 tokens）：快速萃取核心重點與時間軸，適合短影片或快速瀏覽。';
+                }
+            }
+
+            function getModeDisplayName(mode) {
+                if (mode === 'deep' || mode === 'ultra') return '極致深研';
+                if (mode === 'concise') return '精簡重點';
+                return '完整詳解';
+            }
+
+            async function handleAnalyzeSubmit(event) {
+                event.preventDefault();
+                hideError();
+
+                const apiKey = getApiKey();
+                if (!apiKey) {
+                    showError('尚未設定 Gemini API Key', '請先點擊右上角的「API 設定」貼上您的金鑰。');
+                    openSettingsModal();
+                    return;
+                }
+
+                const input = document.getElementById('youtubeUrlInput');
+                const rawUrl = input ? input.value.trim() : '';
+                const videoId = extractYouTubeId(rawUrl);
+                if (!videoId) {
+                    showError('網址格式不正確', '請貼上有效的 YouTube 影片連結（支援 watch、youtu.be、/live/、/shorts/、m.youtube.com 與 /embed/）。');
+                    return;
+                }
+
+                const normalizedUrl = 'https://www.youtube.com/watch?v=' + videoId;
+                const loadingMsg = '正在透過 Gemini 進行「' + getModeDisplayName(analysisMode) + '」整理...';
+                setLoading(true, loadingMsg);
+
+                try {
+                    const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel(), analysisMode);
+                    const newId = 'rec-' + Date.now();
+                    const newRecord = {
+                        id: newId,
+                        videoId: videoId,
+                        url: normalizedUrl,
+                        mode: analysisMode,
+                        category: normalizeCategory(result.category),
+                        tags: Array.isArray(result.tags) ? result.tags.slice(0, 5) : [],
+                        title: result.title || '未命名影片',
+                        channel: result.channel || '',
+                        summary: result.summary || '',
+                        topics: Array.isArray(result.topics) ? result.topics : [],
+                        mentions: Array.isArray(result.mentions) ? result.mentions : [],
+                        createdAt: Date.now()
+                    };
+
+                    records.unshift(newRecord);
+                    expandedRecords.add(newId);
+                    saveRecords();
+
+                    if (input) input.value = '';
+                    toggleClearUrlBtn();
+                    activeCategory = '全部';
+                    renderCategoryFilters();
+                    renderRecords();
+                    showToast('影片「' + getModeDisplayName(analysisMode) + '」整理完成！');
+                } catch (err) {
+                    showError('分析影片時發生錯誤', (err && err.message) ? err.message : '請確認 API Key 是否正確、影片是否為公開狀態，或稍後再試。');
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            async function reanalyzeRecord(id) {
+                const rec = records.find(function (r) { return r.id === id; });
+                if (!rec) return;
+                hideError();
+
+                const apiKey = getApiKey();
+                if (!apiKey) {
+                    showError('尚未設定 Gemini API Key', '請先點擊右上角的「API 設定」貼上您的金鑰。');
+                    openSettingsModal();
+                    return;
+                }
+
+                const normalizedUrl = 'https://www.youtube.com/watch?v=' + rec.videoId;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                const shortTitle = (rec.title || '').slice(0, 18);
+                setLoading(true, '正在以「' + getModeDisplayName(analysisMode) + '」模式重新解析《' + shortTitle + '...》');
+
+                try {
+                    const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel(), analysisMode);
+                    rec.mode = analysisMode;
+                    rec.category = normalizeCategory(result.category || rec.category);
+                    rec.tags = Array.isArray(result.tags) ? result.tags.slice(0, 5) : rec.tags;
+                    rec.title = result.title || rec.title;
+                    rec.channel = result.channel || rec.channel;
+                    rec.summary = result.summary || rec.summary;
+                    rec.topics = Array.isArray(result.topics) ? result.topics : [];
+                    rec.mentions = Array.isArray(result.mentions) ? result.mentions : [];
+                    rec.updatedAt = Date.now();
+
+                    expandedRecords.add(rec.id);
                     saveRecords();
                     renderCategoryFilters();
                     renderRecords();
-                    showToast('成功匯入 ' + addedCount + ' 筆新紀錄');
+                    showToast('已完成重新解析並更新筆記！');
                 } catch (err) {
-                    showError('匯入失敗', '請確認選擇的是本應用程式匯出的有效 JSON 備份檔。');
+                    showError('重新解析時發生錯誤', (err && err.message) ? err.message : '請確認 API Key 或稍後再試。');
                 } finally {
-                    event.target.value = '';
+                    setLoading(false);
                 }
-            };
-            reader.readAsText(file);
-        }
-
-        // ==========================================
-        // 9. UI 狀態輔助函式
-        // ==========================================
-        function setLoading(isLoading, customTitle) {
-            const btn = document.getElementById('analyzeBtn');
-            const btnText = document.getElementById('analyzeBtnText');
-            const loadingBox = document.getElementById('loadingBox');
-            const loadingTitle = document.getElementById('loadingTitle');
-            if (btn) btn.disabled = isLoading;
-            if (btnText) btnText.textContent = isLoading ? '分析中...' : '開始分析整理';
-            if (customTitle && loadingTitle) loadingTitle.textContent = customTitle;
-            if (loadingBox) {
-                if (isLoading) loadingBox.classList.remove('hidden');
-                else loadingBox.classList.add('hidden');
             }
-        }
 
-        function showError(title, message) {
-            const titleEl = document.getElementById('errorTitle');
-            const msgEl = document.getElementById('errorMessage');
-            const box = document.getElementById('errorBox');
-            if (titleEl) titleEl.textContent = title;
-            if (msgEl) msgEl.textContent = message;
-            if (box) box.classList.remove('hidden');
-        }
+            function parseCleanJSON(text) {
+                const cleaned = String(text || '')
+                    .replace(/^```(?:json)?\s*/i, '')
+                    .replace(/\s*```$/i, '')
+                    .trim();
+                return JSON.parse(cleaned);
+            }
 
-        function hideError() {
-            const box = document.getElementById('errorBox');
-            if (box) box.classList.add('hidden');
-        }
+            async function callGeminiForYouTube(youtubeUrl, apiKey, model, mode) {
+                const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+                const maxTokens = mode === 'deep' ? 32768 : (mode === 'detailed' ? 16384 : 4096);
 
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            const toastText = document.getElementById('toastText');
-            if (!toast || !toastText) return;
-            toastText.textContent = message;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(function () {
-                toast.classList.add('hidden');
-            }, 2600);
-        }
+                let promptText = '';
+                if (mode === 'deep') {
+                    promptText =
+                        '你是一位極度嚴謹、專業的「逐字級研究筆記師」。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成極度詳盡的結構化 JSON。\n' +
+                        '【最高原則：嚴禁省略任何段落、Q&A、數據、案例、標的或推論細節！】\n' +
+                        '請依照影片時間軸，從頭到尾極細緻拆解全片每一個獨立話題／段落：\n' +
+                        '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
+                        '2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。\n' +
+                        '3. title：影片的完整標題。\n' +
+                        '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
+                        '5. summary：用 2 到 4 句話完整歸納這支影片的核心主旨、關鍵結論與實戰價值。\n' +
+                        '6. topics：依時間順序完整列出影片中討論到的每一個話題，每個話題物件必須包含：\n' +
+                        '   - title：具體明確的話題標題。\n' +
+                        '   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
+                        '   - summary：3 到 5 句完整的脈絡說明段落，清楚交代背景、討論原因與核心觀點。\n' +
+                        '   - details：字串陣列，每個話題詳實記錄 4 到 8 條以上的具體細節（包含具體數字、百分比、價格／點位、操作條件、正反案例與推論邏輯）。\n' +
+                        '   - quotes：字串陣列，精選 1 到 3 句該段落講者的「原話金句摘錄」。\n' +
+                        '7. mentions：完整列出影片中提到的重要人物、投資標的／股票代號、工具、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
+                } else if (mode === 'detailed') {
+                    promptText =
+                        '你是一位專業的影片筆記整理師。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成結構化 JSON。\n' +
+                        '請依照影片時間軸，從頭到尾完整拆解每個主要話題：\n' +
+                        '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
+                        '2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。\n' +
+                        '3. title：影片的完整標題。\n' +
+                        '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
+                        '5. summary：用 2 到 3 句話寫出這支影片的核心主旨與整體結論。\n' +
+                        '6. topics：依時間順序列出所有主要話題，每個話題物件包含：\n' +
+                        '   - title：具體明確的話題標題。\n' +
+                        '   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
+                        '   - summary：2 到 3 句完整的脈絡說明。\n' +
+                        '   - details：字串陣列，記錄 3 到 6 條具體細節、數據或案例。\n' +
+                        '   - quotes：可選字串陣列，若有經典金句可摘錄 1 句，否則回傳空陣列。\n' +
+                        '7. mentions：列出影片中提到的重要人物、投資標的、工具、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
+                } else {
+                    promptText =
+                        '請觀看並分析這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成精簡的結構化 JSON：\n' +
+                        '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
+                        '2. tags：提供 2 到 4 個簡短精準的關鍵字標籤（不需加 # 符號）。\n' +
+                        '3. title：影片的完整標題。\n' +
+                        '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
+                        '5. summary：用 1 到 2 句話寫出這支影片的核心結論。\n' +
+                        '6. topics：列出 3 到 5 個最核心的重點段落，每個物件包含：\n' +
+                        '   - title：簡短明確的重點標題。\n' +
+                        '   - timestamp：關鍵時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
+                        '   - summary：1 到 2 句精煉說明。\n' +
+                        '   - details：1 到 2 條補充細節。\n' +
+                        '   - quotes：回傳空陣列即可。\n' +
+                        '7. mentions：列出影片中提到的重要人物、投資標的、工具、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
+                }
+
+                const payload = {
+                    contents: [
+                        {
+                            parts: [
+                                { fileData: { fileUri: youtubeUrl } },
+                                { text: promptText }
+                            ]
+                        }
+                    ],
+                    generationConfig: {
+                        temperature: 0.3,
+                        maxOutputTokens: maxTokens,
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                category: { type: 'STRING' },
+                                tags: { type: 'ARRAY', items: { type: 'STRING' } },
+                                title: { type: 'STRING' },
+                                channel: { type: 'STRING' },
+                                summary: { type: 'STRING' },
+                                topics: {
+                                    type: 'ARRAY',
+                                    items: {
+                                        type: 'OBJECT',
+                                        properties: {
+                                            title: { type: 'STRING' },
+                                            timestamp: { type: 'STRING' },
+                                            summary: { type: 'STRING' },
+                                            details: { type: 'ARRAY', items: { type: 'STRING' } },
+                                            quotes: { type: 'ARRAY', items: { type: 'STRING' } }
+                                        },
+                                        required: ['title', 'summary', 'details']
+                                    }
+                                },
+                                mentions: {
+                                    type: 'ARRAY',
+                                    items: {
+                                        type: 'OBJECT',
+                                        properties: {
+                                            label: { type: 'STRING' },
+                                            items: { type: 'STRING' }
+                                        },
+                                        required: ['label', 'items']
+                                    }
+                                }
+                            },
+                            required: ['category', 'tags', 'title', 'summary', 'topics']
+                        }
+                    }
+                };
+
+                const delays = [1000, 2000, 4000];
+                let lastError = null;
+
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            const errMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + response.status);
+                            if (response.status === 400 || response.status === 403 || response.status === 404) {
+                                throw new Error('API 回應錯誤：' + errMsg + '（請檢查 API Key 權限、模型名稱或確認影片為公開狀態）');
+                            }
+                            throw new Error(errMsg);
+                        }
+
+                        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                        if (!text) {
+                            throw new Error('模型未回傳有效內容，該影片可能受限或無法存取。');
+                        }
+
+                        return parseCleanJSON(text);
+                    } catch (err) {
+                        lastError = err;
+                        if (err && err.message && err.message.indexOf('API 回應錯誤') !== -1) {
+                            throw err;
+                        }
+                        if (attempt < delays.length) {
+                            await new Promise(function (res) { setTimeout(res, delays[attempt]); });
+                        }
+                    }
+                }
+
+                throw lastError || new Error('無法連線至 Gemini API，請檢查網路狀態。');
+            }
+
+            // ==========================================
+            // 7. 渲染分類列與影片卡片
+            // ==========================================
+            function renderCategoryFilters() {
+                const container = document.getElementById('categoryFilterBar');
+                if (!container) return;
+
+                const counts = { '全部': records.length };
+                CATEGORIES.forEach(function (cat) { counts[cat] = 0; });
+                records.forEach(function (r) {
+                    const c = normalizeCategory(r.category);
+                    counts[c] = (counts[c] || 0) + 1;
+                });
+
+                const allTabs = ['全部'].concat(CATEGORIES);
+                container.innerHTML = allTabs.map(function (cat) {
+                    const isActive = activeCategory === cat;
+                    const count = counts[cat] || 0;
+                    const activeCls = isActive
+                        ? 'bg-gray-900 text-white border-gray-900'
+                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50';
+                    const countCls = isActive ? 'text-gray-300' : 'text-gray-400';
+                    return '<button type="button" data-category="' + escapeHTML(cat) + '" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors shrink-0 ' + activeCls + '">' +
+                        '<span>' + escapeHTML(cat) + '</span>' +
+                        '<span class="text-xs ' + countCls + '">' + count + '</span>' +
+                        '</button>';
+                }).join('');
+            }
+
+            function selectCategory(cat) {
+                activeCategory = cat;
+                renderCategoryFilters();
+                renderRecords();
+            }
+
+            function toggleTopicsExpand(id) {
+                if (expandedRecords.has(id)) {
+                    expandedRecords.delete(id);
+                } else {
+                    expandedRecords.add(id);
+                }
+                renderRecords();
+            }
+
+            function renderRecords() {
+                const listEl = document.getElementById('recordsList');
+                const emptyEl = document.getElementById('emptyState');
+                const countEl = document.getElementById('recordCountText');
+                const searchEl = document.getElementById('searchInput');
+                if (!listEl || !emptyEl || !countEl) return;
+
+                const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+                const filtered = records.filter(function (rec) {
+                    if (!rec) return false;
+                    const normalizedCat = normalizeCategory(rec.category);
+                    if (activeCategory !== '全部' && normalizedCat !== activeCategory) {
+                        return false;
+                    }
+                    if (!query) return true;
+
+                    const topicsArr = Array.isArray(rec.topics) ? rec.topics : (Array.isArray(rec.sections) ? rec.sections : []);
+                    const legacyArr = Array.isArray(rec.keyPoints) ? rec.keyPoints : (Array.isArray(rec.points) ? rec.points : []);
+                    const mentionsArr = Array.isArray(rec.mentions) ? rec.mentions : [];
+
+                    const topicsText = topicsArr.map(function (t) {
+                        const detailsStr = Array.isArray(t.details) ? t.details.join(' ') : '';
+                        const quotesStr = Array.isArray(t.quotes) ? t.quotes.join(' ') : '';
+                        return (t.title || '') + ' ' + (t.summary || '') + ' ' + detailsStr + ' ' + quotesStr;
+                    });
+                    const legacyText = legacyArr.map(function (k) {
+                        return (k.subtitle || k.title || '') + ' ' + (k.content || k.text || '');
+                    });
+                    const mentionsText = mentionsArr.map(function (m) {
+                        return (m.label || '') + ' ' + (m.items || '');
+                    });
+
+                    const haystack = [
+                        rec.title || '',
+                        rec.channel || '',
+                        normalizedCat,
+                        rec.summary || '',
+                        (Array.isArray(rec.tags) ? rec.tags.join(' ') : ''),
+                        topicsText.join(' '),
+                        legacyText.join(' '),
+                        mentionsText.join(' ')
+                    ].join(' ').toLowerCase();
+
+                    return haystack.indexOf(query) !== -1;
+                });
+
+                countEl.textContent = '顯示 ' + filtered.length + ' / 共 ' + records.length + ' 筆紀錄';
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '';
+                    emptyEl.classList.remove('hidden');
+                } else {
+                    emptyEl.classList.add('hidden');
+                    listEl.innerHTML = filtered.map(buildCardHTML).join('');
+                }
+            }
+
+            function buildCardHTML(rec) {
+                const safeId = escapeHTML(rec.id || '');
+                const safeVideoId = escapeHTML(rec.videoId || '');
+                const safeUrl = escapeHTML(rec.url || ('https://www.youtube.com/watch?v=' + safeVideoId));
+                const normalizedCat = normalizeCategory(rec.category);
+                const badgeStyle = CATEGORY_STYLES[normalizedCat] || CATEGORY_STYLES['其他'];
+                const thumbUrl = 'https://img.youtube.com/vi/' + safeVideoId + '/hqdefault.jpg';
+                const fallbackThumb = 'https://placehold.co/480x270/f3f4f6/6b7280?text=YouTube';
+
+                const tagsHTML = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
+                    const cleanTag = String(t || '').replace(/^#/, '');
+                    return '<span class="inline-block px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-md">#' + escapeHTML(cleanTag) + '</span>';
+                }).join('');
+
+                const topicsList = Array.isArray(rec.topics) ? rec.topics : (Array.isArray(rec.sections) ? rec.sections : []);
+                const legacyList = Array.isArray(rec.keyPoints) ? rec.keyPoints : (Array.isArray(rec.points) ? rec.points : []);
+                const hasTopics = topicsList.length > 0;
+                const totalItems = hasTopics ? topicsList.length : legacyList.length;
+
+                const isDeep = rec.mode === 'deep' || rec.mode === 'ultra';
+                const modeLabel = hasTopics
+                    ? (getModeDisplayName(rec.mode) + ' · 共 ' + totalItems + ' 個話題')
+                    : ('舊版摘要 · 共 ' + totalItems + ' 點（可按重新解析升級）');
+                const modeBadgeCls = isDeep
+                    ? 'text-red-700 bg-red-50 border-red-200'
+                    : 'text-gray-600 bg-gray-100 border-gray-200/80';
+
+                const isExpanded = expandedRecords.has(rec.id);
+                const PREVIEW_LIMIT = 3;
+                let contentListHTML = '';
+
+                if (hasTopics) {
+                    const visibleTopics = isExpanded ? topicsList : topicsList.slice(0, PREVIEW_LIMIT);
+                    const topicsItemsHTML = visibleTopics.map(function (topic, idx) {
+                        let tsBadge = '';
+                        if (topic && topic.timestamp && String(topic.timestamp).trim()) {
+                            const cleanTs = String(topic.timestamp).replace(/[\[\]]/g, '').trim();
+                            const secs = parseTimestampToSeconds(cleanTs);
+                            const jumpUrl = 'https://www.youtube.com/watch?v=' + safeVideoId + '&t=' + secs + 's';
+                            tsBadge = '<a href="' + jumpUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/80 rounded-lg transition-colors shrink-0" title="點擊跳轉至影片 ' + escapeHTML(cleanTs) + '">' +
+                                '<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
+                                escapeHTML(cleanTs) + '</a>';
+                        }
+
+                        const detailsArr = Array.isArray(topic && topic.details) ? topic.details : [];
+                        const detailsHTML = detailsArr.length > 0
+                            ? '<ul class="mt-2.5 space-y-1.5 pl-1">' + detailsArr.map(function (d) {
+                                return '<li class="flex items-start gap-2 text-sm text-gray-700 leading-relaxed">' +
+                                    '<span class="w-1.5 h-1.5 rounded-full bg-red-400 mt-2 shrink-0"></span>' +
+                                    '<span>' + escapeHTML(d) + '</span>' +
+                                    '</li>';
+                            }).join('') + '</ul>'
+                            : '';
+
+                        const quotesArr = Array.isArray(topic && topic.quotes) ? topic.quotes.filter(function (q) { return q && String(q).trim(); }) : [];
+                        const quotesHTML = quotesArr.length > 0
+                            ? '<div class="mt-3 p-3 bg-amber-50/80 border-l-4 border-amber-400 rounded-r-xl space-y-1.5">' +
+                                '<div class="text-xs font-bold text-amber-800">講者原話／金句</div>' +
+                                quotesArr.map(function (q) {
+                                    return '<p class="text-sm text-amber-950/90 italic leading-relaxed">「' + escapeHTML(String(q).replace(/^[「"']|[」"']$/g, '')) + '」</p>';
+                                }).join('') +
+                              '</div>'
+                            : '';
+
+                        return '<div class="p-3.5 sm:p-4 bg-white border border-gray-200/90 rounded-xl space-y-2">' +
+                            '<div class="flex items-start justify-between gap-2.5">' +
+                                '<div class="flex items-start gap-2.5 min-w-0">' +
+                                    '<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-gray-900 text-white text-xs font-bold shrink-0 mt-0.5">' + (idx + 1) + '</span>' +
+                                    '<h5 class="text-sm sm:text-base font-bold text-gray-900 leading-snug">' + escapeHTML(topic.title || '') + '</h5>' +
+                                '</div>' +
+                                tsBadge +
+                            '</div>' +
+                            (topic.summary ? '<p class="text-sm text-gray-700 leading-relaxed pl-0 sm:pl-8">' + escapeHTML(topic.summary) + '</p>' : '') +
+                            '<div class="pl-0 sm:pl-8">' + detailsHTML + quotesHTML + '</div>' +
+                            '</div>';
+                    }).join('');
+
+                    const toggleBtnHTML = topicsList.length > PREVIEW_LIMIT
+                        ? '<button type="button" data-action="toggle-expand" data-id="' + safeId + '" class="w-full mt-3 py-2.5 px-4 text-xs sm:text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors flex items-center justify-center gap-1.5">' +
+                            '<span>' + (isExpanded ? '收合部分話題' : ('展開全部 ' + topicsList.length + ' 個話題（還有 ' + (topicsList.length - PREVIEW_LIMIT) + ' 個）')) + '</span>' +
+                            '<svg class="w-4 h-4 transition-transform ' + (isExpanded ? 'rotate-180' : '') + '" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>' +
+                          '</button>'
+                        : '';
+
+                    contentListHTML = '<div>' +
+                        '<div class="flex items-center justify-between mb-3">' +
+                            '<h4 class="text-xs font-bold text-gray-500 tracking-wider">【逐段話題詳解】</h4>' +
+                            '<span class="text-xs text-gray-400 font-medium">共 ' + topicsList.length + ' 個話題</span>' +
+                        '</div>' +
+                        '<div class="space-y-3">' + topicsItemsHTML + '</div>' +
+                        toggleBtnHTML +
+                        '</div>';
+                } else {
+                    const keyPointsHTML = legacyList.map(function (kp) {
+                        let tsBadge = '';
+                        if (kp && kp.timestamp && String(kp.timestamp).trim()) {
+                            const cleanTs = String(kp.timestamp).replace(/[\[\]]/g, '').trim();
+                            const secs = parseTimestampToSeconds(cleanTs);
+                            const jumpUrl = 'https://www.youtube.com/watch?v=' + safeVideoId + '&t=' + secs + 's';
+                            tsBadge = '<a href="' + jumpUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 text-xs font-mono font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/70 rounded-md transition-colors align-baseline" title="點擊跳轉至影片 ' + escapeHTML(cleanTs) + '">' +
+                                '<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
+                                escapeHTML(cleanTs) + '</a>';
+                        }
+                        const sub = kp.subtitle || kp.title || '';
+                        const content = kp.content || kp.text || '';
+                        return '<li class="flex items-start gap-2.5 text-sm leading-relaxed text-gray-700">' +
+                            '<span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0"></span>' +
+                            '<div>' + (sub ? '<strong class="font-semibold text-gray-900">' + escapeHTML(sub) + '</strong>：' : '') + escapeHTML(content) + tsBadge + '</div>' +
+                            '</li>';
+                    }).join('');
+
+                    contentListHTML = '<div>' +
+                        '<h4 class="text-xs font-bold text-gray-500 tracking-wider mb-2.5">【影片重點整理】</h4>' +
+                        '<ul class="space-y-2.5">' + keyPointsHTML + '</ul>' +
+                        '</div>';
+                }
+
+                const mentionsArr = Array.isArray(rec.mentions) ? rec.mentions : [];
+                const mentionsHTML = mentionsArr.length > 0
+                    ? '<div class="pt-4 border-t border-gray-200/70">' +
+                        '<h4 class="text-xs font-bold text-gray-500 tracking-wider mb-2">【延伸資訊】</h4>' +
+                        '<ul class="space-y-1.5 text-sm text-gray-700">' +
+                        mentionsArr.map(function (m) {
+                            return '<li class="flex items-start gap-2"><span class="text-gray-400">•</span><div><span class="font-semibold text-gray-800">' + escapeHTML(m.label || '') + '</span>：' + escapeHTML(m.items || '') + '</div></li>';
+                        }).join('') +
+                        '</ul></div>'
+                    : '';
+
+                const categoryOptions = CATEGORIES.map(function (c) {
+                    return '<option value="' + escapeHTML(c) + '"' + (c === normalizedCat ? ' selected' : '') + '>' + escapeHTML(c) + '</option>';
+                }).join('');
+
+                return '<article class="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden animate-fade-in">' +
+                    '<div class="p-4 sm:p-6 flex flex-col md:flex-row gap-4 sm:gap-5 border-b border-gray-100">' +
+                        '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="relative block w-full md:w-56 aspect-video rounded-xl overflow-hidden bg-gray-100 shrink-0 group">' +
+                            '<img src="' + thumbUrl + '" alt="' + escapeHTML(rec.title || '') + '" onerror="this.src=\'' + fallbackThumb + '\'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
+                            '<div class="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors flex items-center justify-center">' +
+                                '<div class="w-10 h-10 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-md">' +
+                                    '<svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
+                                '</div>' +
+                            '</div>' +
+                        '</a>' +
+                        '<div class="flex-1 min-w-0 flex flex-col justify-between gap-3">' +
+                            '<div class="space-y-2">' +
+                                '<div class="flex flex-wrap items-center gap-1.5">' +
+                                    '<span class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold border rounded-full ' + badgeStyle + '">' + escapeHTML(normalizedCat) + '</span>' +
+                                    '<span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold border rounded-full ' + modeBadgeCls + '">' + escapeHTML(modeLabel) + '</span>' +
+                                    tagsHTML +
+                                '</div>' +
+                                '<h3 class="text-base sm:text-lg font-bold text-gray-900 leading-snug">' + escapeHTML(rec.title || '未命名影片') + '</h3>' +
+                                (rec.channel ? '<p class="text-xs sm:text-sm text-gray-500 font-medium">' + escapeHTML(rec.channel) + '</p>' : '') +
+                            '</div>' +
+                            '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">' +
+                                '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-red-600 hover:text-red-700">' +
+                                    '<span>前往 YouTube 觀看</span>' +
+                                    '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>' +
+                                '</a>' +
+                                '<div class="flex flex-wrap items-center gap-1.5">' +
+                                    '<select data-action="change-category" data-id="' + safeId + '" aria-label="修改分類" class="text-xs text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none">' + categoryOptions + '</select>' +
+                                    '<button data-action="reanalyze" data-id="' + safeId + '" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors" title="用目前選擇的模式與模型重新解析">' +
+                                        '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>' +
+                                        '<span>重新解析</span>' +
+                                    '</button>' +
+                                    '<button data-action="copy-md" data-id="' + safeId + '" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors" title="複製 Markdown 格式">' +
+                                        '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>' +
+                                        '<span>複製 MD</span>' +
+                                    '</button>' +
+                                    '<button data-action="delete" data-id="' + safeId + '" type="button" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="刪除紀錄" aria-label="刪除紀錄">' +
+                                        '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+                                    '</button>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="p-4 sm:p-6 space-y-5 bg-gray-50/50">' +
+                        '<div class="bg-white border border-gray-200/80 rounded-xl p-3.5 sm:p-4">' +
+                            '<h4 class="text-xs font-bold text-gray-500 tracking-wider mb-1.5">【一句話總結】</h4>' +
+                            '<p class="text-sm sm:text-base text-gray-800 leading-relaxed font-medium">' + escapeHTML(rec.summary || '') + '</p>' +
+                        '</div>' +
+                        contentListHTML +
+                        mentionsHTML +
+                    '</div>' +
+                    '</article>';
+            }
+
+            // ==========================================
+            // 8. 紀錄操作與匯出 / 匯入
+            // ==========================================
+            function changeRecordCategory(id, newCat) {
+                const rec = records.find(function (r) { return r.id === id; });
+                if (!rec) return;
+                rec.category = normalizeCategory(newCat);
+                saveRecords();
+                renderCategoryFilters();
+                renderRecords();
+                showToast('已將分類更新為「' + rec.category + '」');
+            }
+
+            function requestDeleteRecord(id) {
+                pendingDeleteId = id;
+                const modal = document.getElementById('deleteModal');
+                if (modal) modal.classList.remove('hidden');
+            }
+
+            function closeDeleteModal() {
+                pendingDeleteId = null;
+                const modal = document.getElementById('deleteModal');
+                if (modal) modal.classList.add('hidden');
+            }
+
+            function confirmDelete() {
+                if (!pendingDeleteId) return;
+                records = records.filter(function (r) { return r.id !== pendingDeleteId; });
+                saveRecords();
+                closeDeleteModal();
+                renderCategoryFilters();
+                renderRecords();
+                showToast('已刪除該筆紀錄');
+            }
+
+            function recordToMarkdown(rec) {
+                const tagsStr = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
+                    return '#' + String(t || '').replace(/^#/, '');
+                }).join(' ');
+                const titleLine = rec.channel ? (rec.title + '（' + rec.channel + '）') : (rec.title || '未命名影片');
+
+                let md = '**【影片分類】** ' + normalizeCategory(rec.category) + (tagsStr ? ' / ' + tagsStr : '') + '\n';
+                md += '**【影片標題】** ' + titleLine + '\n';
+                md += '**【影片連結】** ' + (rec.url || '') + '\n\n';
+                md += '**【一句話總結】**\n' + (rec.summary || '') + '\n\n';
+
+                const topicsList = Array.isArray(rec.topics) ? rec.topics : (Array.isArray(rec.sections) ? rec.sections : []);
+                const legacyList = Array.isArray(rec.keyPoints) ? rec.keyPoints : (Array.isArray(rec.points) ? rec.points : []);
+
+                if (topicsList.length > 0) {
+                    md += '**【逐段話題詳解】**\n\n';
+                    topicsList.forEach(function (topic, idx) {
+                        const ts = topic.timestamp ? (' [' + String(topic.timestamp).replace(/[\[\]]/g, '') + ']') : '';
+                        md += '### ' + (idx + 1) + '. ' + (topic.title || '') + ts + '\n';
+                        if (topic.summary) md += topic.summary + '\n';
+                        if (Array.isArray(topic.details)) {
+                            topic.details.forEach(function (d) { md += '* ' + d + '\n'; });
+                        }
+                        if (Array.isArray(topic.quotes) && topic.quotes.length > 0) {
+                            topic.quotes.forEach(function (q) {
+                                if (q && String(q).trim()) {
+                                    md += '> 「' + String(q).replace(/^[「"']|[」"']$/g, '') + '」\n';
+                                }
+                            });
+                        }
+                        md += '\n';
+                    });
+                } else {
+                    md += '**【影片重點整理】**\n';
+                    legacyList.forEach(function (kp) {
+                        const ts = kp.timestamp ? (' [' + String(kp.timestamp).replace(/[\[\]]/g, '') + ']') : '';
+                        const sub = kp.subtitle || kp.title || '';
+                        const content = kp.content || kp.text || '';
+                        md += '* ' + (sub ? '**' + sub + '**：' : '') + content + ts + '\n';
+                    });
+                }
+
+                if (Array.isArray(rec.mentions) && rec.mentions.length > 0) {
+                    md += '\n**【延伸資訊】**\n';
+                    rec.mentions.forEach(function (m) {
+                        md += '* **' + (m.label || '') + '**：' + (m.items || '') + '\n';
+                    });
+                }
+                return md;
+            }
+
+            function copyRecordMarkdown(id) {
+                const rec = records.find(function (r) { return r.id === id; });
+                if (!rec) return;
+                copyTextToClipboard(recordToMarkdown(rec));
+                showToast('已複製 Markdown 格式到剪貼簿');
+            }
+
+            function copyTextToClipboard(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                } catch (e) {
+                    // ignore
+                }
+                document.body.removeChild(textarea);
+            }
+
+            function downloadFile(filename, content, mimeType) {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function exportMarkdown() {
+                if (records.length === 0) {
+                    showToast('目前沒有可匯出的紀錄');
+                    return;
+                }
+                const content = records.map(recordToMarkdown).join('\n---\n\n');
+                const dateStr = new Date().toISOString().slice(0, 10);
+                downloadFile('youtube-summaries-' + dateStr + '.md', content, 'text/markdown;charset=utf-8');
+                showToast('已匯出 Markdown 筆記');
+            }
+
+            function exportJSON() {
+                if (records.length === 0) {
+                    showToast('目前沒有可備份的紀錄');
+                    return;
+                }
+                const dateStr = new Date().toISOString().slice(0, 10);
+                downloadFile('youtube-summaries-backup-' + dateStr + '.json', JSON.stringify(records, null, 2), 'application/json;charset=utf-8');
+                showToast('已匯出 JSON 備份檔');
+            }
+
+            function handleImportJSON(event) {
+                const file = event.target && event.target.files ? event.target.files[0] : null;
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (!Array.isArray(imported)) throw new Error('格式不符');
+                        const existingIds = new Set(records.map(function (r) { return r.id; }));
+                        let addedCount = 0;
+                        imported.forEach(function (item) {
+                            if (item && item.title && !existingIds.has(item.id)) {
+                                item.category = normalizeCategory(item.category);
+                                records.push(item);
+                                existingIds.add(item.id);
+                                addedCount++;
+                            }
+                        });
+                        records.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                        saveRecords();
+                        renderCategoryFilters();
+                        renderRecords();
+                        showToast('成功匯入 ' + addedCount + ' 筆新紀錄');
+                    } catch (err) {
+                        showError('匯入失敗', '請確認選擇的是本應用程式匯出的有效 JSON 備份檔。');
+                    } finally {
+                        event.target.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            // ==========================================
+            // 9. UI 狀態輔助函式
+            // ==========================================
+            function setLoading(isLoading, customTitle) {
+                const btn = document.getElementById('analyzeBtn');
+                const btnText = document.getElementById('analyzeBtnText');
+                const loadingBox = document.getElementById('loadingBox');
+                const loadingTitle = document.getElementById('loadingTitle');
+                if (btn) btn.disabled = isLoading;
+                if (btnText) btnText.textContent = isLoading ? '分析中...' : '開始分析整理';
+                if (customTitle && loadingTitle) loadingTitle.textContent = customTitle;
+                if (loadingBox) {
+                    if (isLoading) loadingBox.classList.remove('hidden');
+                    else loadingBox.classList.add('hidden');
+                }
+            }
+
+            function showError(title, message) {
+                const titleEl = document.getElementById('errorTitle');
+                const msgEl = document.getElementById('errorMessage');
+                const box = document.getElementById('errorBox');
+                if (titleEl) titleEl.textContent = title;
+                if (msgEl) msgEl.textContent = message;
+                if (box) box.classList.remove('hidden');
+            }
+
+            function hideError() {
+                const box = document.getElementById('errorBox');
+                if (box) box.classList.add('hidden');
+            }
+
+            function showToast(message) {
+                const toast = document.getElementById('toast');
+                const toastText = document.getElementById('toastText');
+                if (!toast || !toastText) return;
+                toastText.textContent = message;
+                toast.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.add('hidden');
+                }, 2600);
+            }
+        })();
     </script>
 </body>
 </html>
