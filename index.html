@@ -256,7 +256,7 @@
                         </button>
                     </div>
                     <p class="text-xs text-gray-500 mt-1.5">
-                        金鑰僅儲存在您的瀏覽器中。可於 <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="text-red-600 hover:underline">Google AI Studio</a> 免費取得。
+                        金鑰僅儲存在您的瀏覽器中。可於 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-red-600 hover:underline">Google AI Studio</a> 免費取得。
                     </p>
                 </div>
 
@@ -264,10 +264,28 @@
                     <label for="modelSelect" class="block text-sm font-semibold text-gray-700 mb-1.5">
                         分析模型
                     </label>
-                    <select id="modelSelect" class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
-                        <option value="gemini-2.5-flash">gemini-2.5-flash（預設・速度快、額度高）</option>
-                        <option value="gemini-2.5-pro">gemini-2.5-pro（深度分析・較慢）</option>
+                    <select id="modelSelect" onchange="toggleCustomModelInput()" class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
+                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（預設・速度快、新帳號可用）</option>
+                        <option value="gemini-3.5-flash">gemini-3.5-flash（進階分析・速度與品質平衡）</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro（深度長影片分析）</option>
+                        <option value="custom">自訂模型名稱...</option>
                     </select>
+                </div>
+
+                <!-- 自訂模型名稱輸入框（選擇自訂時顯示） -->
+                <div id="customModelWrapper" class="hidden">
+                    <label for="customModelInput" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                        自訂模型名稱
+                    </label>
+                    <input
+                        type="text"
+                        id="customModelInput"
+                        placeholder="例如：gemini-3.5-flash-lite 或 gemini-3.5-pro"
+                        class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500"
+                    >
+                    <p class="text-xs text-gray-500 mt-1.5">
+                        未來若有新模型推出，可直接輸入模型 ID 使用，無需修改程式碼。
+                    </p>
                 </div>
             </div>
             <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2.5">
@@ -311,6 +329,9 @@
         const STORAGE_KEY_RECORDS = 'yt_summary_records_v1';
         const STORAGE_KEY_API = 'yt_summary_api_key';
         const STORAGE_KEY_MODEL = 'yt_summary_model';
+        const STORAGE_KEY_CUSTOM_MODEL = 'yt_summary_custom_model';
+        const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+        const PRESET_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-pro'];
 
         const CATEGORIES = [
             '財經投資',
@@ -400,12 +421,21 @@
         // 2. 初始化與資料讀寫
         // ==========================================
         window.onload = function () {
+            migrateDeprecatedModel();
             loadRecords();
             updateApiStatusUI();
             renderCategoryFilters();
             renderRecords();
             setupDropdownListeners();
         };
+
+        // 自動將舊版已停用的 gemini-2.5-flash 升級為預設新模型
+        function migrateDeprecatedModel() {
+            const saved = localStorage.getItem(STORAGE_KEY_MODEL);
+            if (saved === 'gemini-2.5-flash') {
+                localStorage.setItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
+            }
+        }
 
         function loadRecords() {
             const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
@@ -431,7 +461,15 @@
         }
 
         function getModel() {
-            return localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-2.5-flash';
+            const saved = localStorage.getItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
+            if (saved === 'gemini-2.5-flash') {
+                return DEFAULT_MODEL;
+            }
+            if (saved === 'custom') {
+                const custom = (localStorage.getItem(STORAGE_KEY_CUSTOM_MODEL) || '').trim();
+                return custom || DEFAULT_MODEL;
+            }
+            return saved;
         }
 
         // ==========================================
@@ -450,9 +488,33 @@
 
         function openSettingsModal() {
             document.getElementById('apiKeyInput').value = getApiKey();
-            document.getElementById('modelSelect').value = getModel();
+            const savedModel = localStorage.getItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
+            const effectiveSaved = savedModel === 'gemini-2.5-flash' ? DEFAULT_MODEL : savedModel;
+            const modelSelect = document.getElementById('modelSelect');
+            const customInput = document.getElementById('customModelInput');
+
+            if (PRESET_MODELS.includes(effectiveSaved)) {
+                modelSelect.value = effectiveSaved;
+            } else {
+                modelSelect.value = 'custom';
+            }
+
+            customInput.value = localStorage.getItem(STORAGE_KEY_CUSTOM_MODEL) ||
+                (!PRESET_MODELS.includes(effectiveSaved) && effectiveSaved !== 'custom' ? effectiveSaved : '');
+
+            toggleCustomModelInput();
             document.getElementById('apiKeyInput').type = 'password';
             document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function toggleCustomModelInput() {
+            const modelSelect = document.getElementById('modelSelect');
+            const wrapper = document.getElementById('customModelWrapper');
+            if (modelSelect.value === 'custom') {
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+            }
         }
 
         function closeSettingsModal() {
@@ -467,8 +529,16 @@
         function saveSettings() {
             const key = document.getElementById('apiKeyInput').value.trim();
             const model = document.getElementById('modelSelect').value;
+            const customModel = document.getElementById('customModelInput').value.trim();
+
             localStorage.setItem(STORAGE_KEY_API, key);
-            localStorage.setItem(STORAGE_KEY_MODEL, model);
+            if (model === 'custom') {
+                localStorage.setItem(STORAGE_KEY_MODEL, 'custom');
+                localStorage.setItem(STORAGE_KEY_CUSTOM_MODEL, customModel || DEFAULT_MODEL);
+            } else {
+                localStorage.setItem(STORAGE_KEY_MODEL, model);
+            }
+
             updateApiStatusUI();
             closeSettingsModal();
             showToast(key ? 'API 設定已儲存' : '已清除 API Key');
