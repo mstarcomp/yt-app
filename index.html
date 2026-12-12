@@ -148,25 +148,35 @@
                 </div>
 
                 <!-- 整理模式切換 -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                    <div class="inline-flex items-center p-1 bg-gray-100 rounded-xl self-start border border-gray-200/70">
+                <div class="flex flex-col gap-2 pt-1">
+                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl border border-gray-200/70">
+                        <button
+                            type="button"
+                            id="modeUltraBtn"
+                            class="px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-red-700 shadow-sm ring-1 ring-red-200"
+                        >
+                            <div class="text-xs sm:text-sm font-bold leading-tight">極致深研</div>
+                            <div class="text-[11px] text-red-500/90 mt-0.5">逐字級筆記</div>
+                        </button>
                         <button
                             type="button"
                             id="modeDetailedBtn"
-                            class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-gray-900 shadow-sm"
+                            class="px-2 sm:px-3 py-2 text-center rounded-lg transition-all text-gray-600 hover:text-gray-900"
                         >
-                            完整詳解（逐段截錄）
+                            <div class="text-xs sm:text-sm font-semibold leading-tight">完整詳解</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">逐段截錄</div>
                         </button>
                         <button
                             type="button"
                             id="modeConciseBtn"
-                            class="px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all text-gray-600 hover:text-gray-900"
+                            class="px-2 sm:px-3 py-2 text-center rounded-lg transition-all text-gray-600 hover:text-gray-900"
                         >
-                            精簡重點（快速瀏覽）
+                            <div class="text-xs sm:text-sm font-semibold leading-tight">精簡重點</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">快速瀏覽</div>
                         </button>
                     </div>
                     <p id="modeHintText" class="text-xs text-gray-500 px-0.5">
-                        將依時間軸完整拆解每個話題、論點、數據與案例（適合長影片與直播）。
+                        極致深研（上限 32,768 tokens）：逐字級拆解全片 12～25+ 個話題、完整數據推論與講者原話金句，絕不省略任何段落或 Q&amp;A。
                     </p>
                 </div>
             </form>
@@ -175,8 +185,8 @@
             <div id="loadingBox" class="hidden mt-4 p-4 bg-gray-50 border border-gray-200 rounded-xl flex items-center gap-3.5 animate-fade-in">
                 <div class="w-5 h-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
                 <div class="text-sm">
-                    <p class="font-semibold text-gray-900" id="loadingTitle">正在透過 Gemini 深度讀取並逐段整理影片內容...</p>
-                    <p class="text-gray-500 text-xs mt-0.5">完整詳解模式會拆解所有話題與細節，長影片約需 20～45 秒，請稍候勿關閉視窗。</p>
+                    <p class="font-semibold text-gray-900" id="loadingTitle">正在透過 Gemini 進行極致深研與逐字級筆記整理...</p>
+                    <p class="text-gray-500 text-xs mt-0.5">極致深研模式會完整拆解所有話題、細節與原話金句，長影片約需 30～60 秒，請稍候勿關閉視窗。</p>
                 </div>
             </div>
 
@@ -353,9 +363,9 @@
             '科技與工程',
             '運動健康',
             '汽車交通',
-            '生活休閒',
+            '生活消費',
             '知識學習',
-            '娛樂影視',
+            '娛樂文化',
             '其他'
         ];
 
@@ -364,8 +374,10 @@
             '科技與工程': 'bg-blue-50 text-blue-700 border-blue-200',
             '運動健康': 'bg-rose-50 text-rose-700 border-rose-200',
             '汽車交通': 'bg-amber-50 text-amber-700 border-amber-200',
+            '生活消費': 'bg-teal-50 text-teal-700 border-teal-200',
             '生活休閒': 'bg-teal-50 text-teal-700 border-teal-200',
             '知識學習': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            '娛樂文化': 'bg-purple-50 text-purple-700 border-purple-200',
             '娛樂影視': 'bg-purple-50 text-purple-700 border-purple-200',
             '其他': 'bg-gray-100 text-gray-700 border-gray-200'
         };
@@ -424,7 +436,7 @@
         // 應用程式狀態
         let records = [];
         let activeCategory = '全部';
-        let analysisMode = 'detailed';
+        let analysisMode = 'ultra';
         let expandedRecords = new Set();
         let pendingDeleteId = null;
         let toastTimer = null;
@@ -576,6 +588,7 @@
             const youtubeUrlInput = document.getElementById('youtubeUrlInput');
             const clearUrlBtn = document.getElementById('clearUrlBtn');
             const closeErrorBtn = document.getElementById('closeErrorBtn');
+            const modeUltraBtn = document.getElementById('modeUltraBtn');
             const modeDetailedBtn = document.getElementById('modeDetailedBtn');
             const modeConciseBtn = document.getElementById('modeConciseBtn');
             const searchInput = document.getElementById('searchInput');
@@ -584,6 +597,7 @@
             if (youtubeUrlInput) youtubeUrlInput.addEventListener('input', toggleClearUrlBtn);
             if (clearUrlBtn) clearUrlBtn.addEventListener('click', clearUrlInput);
             if (closeErrorBtn) closeErrorBtn.addEventListener('click', hideError);
+            if (modeUltraBtn) modeUltraBtn.addEventListener('click', function () { setAnalysisMode('ultra'); });
             if (modeDetailedBtn) modeDetailedBtn.addEventListener('click', function () { setAnalysisMode('detailed'); });
             if (modeConciseBtn) modeConciseBtn.addEventListener('click', function () { setAnalysisMode('concise'); });
             if (searchInput) searchInput.addEventListener('input', renderRecords);
@@ -749,21 +763,34 @@
         // 6. Gemini API 呼叫與分析流程
         // ==========================================
         function setAnalysisMode(mode) {
-            analysisMode = mode === 'concise' ? 'concise' : 'detailed';
+            analysisMode = (mode === 'concise' || mode === 'detailed') ? mode : 'ultra';
+            const ultraBtn = document.getElementById('modeUltraBtn');
             const detailedBtn = document.getElementById('modeDetailedBtn');
             const conciseBtn = document.getElementById('modeConciseBtn');
             const hint = document.getElementById('modeHintText');
-            if (!detailedBtn || !conciseBtn || !hint) return;
+            if (!ultraBtn || !detailedBtn || !conciseBtn || !hint) return;
 
-            if (analysisMode === 'detailed') {
-                detailedBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-gray-900 shadow-sm';
-                conciseBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all text-gray-600 hover:text-gray-900';
-                hint.textContent = '將依時間軸完整拆解每個話題、論點、數據與案例（適合長影片與直播）。';
+            const inactiveCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all text-gray-600 hover:text-gray-900';
+            const activeNormalCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-gray-900 shadow-sm';
+            const activeUltraCls = 'px-2 sm:px-3 py-2 text-center rounded-lg transition-all bg-white text-red-700 shadow-sm ring-1 ring-red-200';
+
+            ultraBtn.className = analysisMode === 'ultra' ? activeUltraCls : inactiveCls;
+            detailedBtn.className = analysisMode === 'detailed' ? activeNormalCls : inactiveCls;
+            conciseBtn.className = analysisMode === 'concise' ? activeNormalCls : inactiveCls;
+
+            if (analysisMode === 'ultra') {
+                hint.textContent = '極致深研（上限 32,768 tokens）：逐字級拆解全片 12～25+ 個話題、完整數據推論與講者原話金句，絕不省略任何段落或 Q&A。';
+            } else if (analysisMode === 'detailed') {
+                hint.textContent = '完整詳解（上限 16,384 tokens）：依時間軸完整拆解每個主要話題、脈絡說明與 3～6 條細項重點。';
             } else {
-                conciseBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-gray-900 shadow-sm';
-                detailedBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all text-gray-600 hover:text-gray-900';
-                hint.textContent = '快速萃取出 4～6 個核心重點，適合短影片或快速瀏覽。';
+                hint.textContent = '精簡重點（上限 4,096 tokens）：快速萃取出 3～5 個核心重點，適合短影片或快速瀏覽。';
             }
+        }
+
+        function getModeDisplayName(mode) {
+            if (mode === 'ultra') return '極致深研';
+            if (mode === 'concise') return '精簡重點';
+            return '完整詳解';
         }
 
         async function handleAnalyzeSubmit(event) {
@@ -786,9 +813,12 @@
             }
 
             const normalizedUrl = 'https://www.youtube.com/watch?v=' + videoId;
-            setLoading(true, analysisMode === 'detailed'
-                ? '正在透過 Gemini 深度讀取並逐段整理影片內容...'
-                : '正在透過 Gemini 快速萃取影片重點...');
+            const loadingMsg = analysisMode === 'ultra'
+                ? '正在透過 Gemini 進行極致深研與逐字級筆記整理...'
+                : (analysisMode === 'detailed'
+                    ? '正在透過 Gemini 深度讀取並逐段整理影片內容...'
+                    : '正在透過 Gemini 快速萃取影片重點...');
+            setLoading(true, loadingMsg);
 
             try {
                 const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel(), analysisMode);
@@ -817,7 +847,7 @@
                 activeCategory = '全部';
                 renderCategoryFilters();
                 renderRecords();
-                showToast(analysisMode === 'detailed' ? '影片完整詳解整理完成！' : '影片重點整理完成！');
+                showToast('影片「' + getModeDisplayName(analysisMode) + '」整理完成！');
             } catch (err) {
                 showError('分析影片時發生錯誤', (err && err.message) ? err.message : '請確認 API Key 是否正確、影片是否為公開狀態，或稍後再試。');
             } finally {
@@ -840,23 +870,7 @@
             const normalizedUrl = 'https://www.youtube.com/watch?v=' + rec.videoId;
             window.scrollTo({ top: 0, behavior: 'smooth' });
             const shortTitle = (rec.title || '').slice(0, 18);
-            setLoading(true, '正在以「' + (analysisMode === 'detailed' ? '完整詳解' : '精簡重點') + '」模式重新解析《' + shortTitle + '...》');
-
-            try {
-                const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel(), analysisMode);
-                rec.mode = analysisMode;
-                rec.category = CATEGORIES.includes(result.category) ? result.category : rec.category;
-                rec.tags = Array.isArray(result.tags) && result.tags.length ? result.tags.slice(0, 5) : (rec.tags || []);
-                rec.title = result.title || rec.title;
-                rec.channel = result.channel || rec.channel || '';
-                rec.summary = result.summary || rec.summary || '';
-                rec.topics = Array.isArray(result.topics) ? result.topics : [];
-                delete rec.keyPoints;
-                delete rec.points;
-                rec.mentions = Array.isArray(result.mentions) ? result.mentions : [];
-                rec.createdAt = Date.now();
-
-                expandedRecords.add(rec.id);
+            setLoading(true, '正在以「' + getModeDisplayName(analysisMode) + '」模式重新解析《' + shortTitle + '...》');
                 saveRecords();
                 renderCategoryFilters();
                 renderRecords();
@@ -878,35 +892,58 @@
 
         async function callGeminiForYouTube(youtubeUrl, apiKey, model, mode) {
             const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
-            const isDetailed = mode === 'detailed';
+            const maxTokens = mode === 'ultra' ? 32768 : (mode === 'detailed' ? 16384 : 4096);
 
-            const promptText = isDetailed
-                ? '你是一位極度細心且專業的影片內容筆記整理師。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成結構化 JSON。\n' +
-                  '【最高原則：絕對不可過度濃縮或省略內容！】\n' +
-                  '請依照影片時間軸，從頭到尾完整拆解出「每一個獨立話題／段落」（若是 30～60 分鐘以上的長影片或直播，應拆解出 8～15 個以上完整話題，絕不可遺漏後半段、Q&A 問答、個股／案例分析或結尾總結）：\n' +
-                  '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
-                  '2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。\n' +
-                  '3. title：影片的完整標題。\n' +
-                  '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
-                  '5. summary：用 2 到 3 句話寫出這支影片的核心主旨與整體結論。\n' +
-                  '6. topics：依時間順序完整列出影片中討論到的「每一個話題」，每個話題物件必須包含：\n' +
-                  '   - title：具體明確的話題標題。\n' +
-                  '   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
-                  '   - summary：2 到 4 句完整的說明段落，清楚交代該話題的背景脈絡、討論原因與核心觀點。\n' +
-                  '   - details：字串陣列，每個話題必須詳實截錄 3 到 6 條以上的具體細節，包含提到的操作條件、具體數據與數字、實戰案例、原話精髓、正反比較或觀眾提問解答，內容越完整、越有資訊量越好。\n' +
-                  '7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。'
-                : '請觀看並分析這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成精簡的結構化 JSON：\n' +
-                  '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
-                  '2. tags：提供 2 到 4 個簡短精準的關鍵字標籤（不需加 # 符號）。\n' +
-                  '3. title：影片的完整標題。\n' +
-                  '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
-                  '5. summary：用 1 到 2 句話寫出這支影片的核心結論。\n' +
-                  '6. topics：列出 4 到 6 個最核心的重點段落，每個物件包含：\n' +
-                  '   - title：簡短明確的重點標題。\n' +
-                  '   - timestamp：關鍵時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
-                  '   - summary：1 到 2 句精煉說明。\n' +
-                  '   - details：1 到 2 條補充細節或案例。\n' +
-                  '7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
+            let promptText = '';
+            if (mode === 'ultra') {
+                promptText =
+                    '你是一位極度嚴謹、專業的「逐字級研究筆記師」。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成極度詳盡的結構化 JSON。\n' +
+                    '【最高原則：嚴禁省略任何段落、Q&A、數據、案例、標的或推論細節！】\n' +
+                    '請依照影片時間軸，從頭到尾極細緻拆解全片「每一個獨立話題／段落」（若是 30～60 分鐘以上的長影片或直播，應拆解出 12～25 個以上完整段落，包含開場、每個子題、個股／案例分析、觀眾 Q&A 問答與結尾總結）：\n' +
+                    '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
+                    '2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。\n' +
+                    '3. title：影片的完整標題。\n' +
+                    '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
+                    '5. summary：用 2 到 4 句話完整歸納這支影片的核心主旨、關鍵結論與實戰價值。\n' +
+                    '6. topics：依時間順序完整列出影片中討論到的「每一個話題」，每個話題物件必須包含：\n' +
+                    '   - title：具體明確的話題標題。\n' +
+                    '   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
+                    '   - summary：3 到 5 句完整的脈絡說明段落，清楚交代背景、討論原因、前後因果與核心觀點。\n' +
+                    '   - details：字串陣列，每個話題必須極度詳實地記錄 5 到 10 條以上的具體細節，包含所有提及的論點、具體數據與百分比、價格／點位、投資標的或技術指標、操作條件、正反案例比較與推論過程。\n' +
+                    '   - quotes：字串陣列，精選 1 到 3 句該段落講者的「原話金句摘錄」或最具代表性的關鍵表述。\n' +
+                    '7. mentions：完整列出影片中提到的所有重要人物、投資標的、工具、地點、商品、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
+            } else if (mode === 'detailed') {
+                promptText =
+                    '你是一位極度細心且專業的影片內容筆記整理師。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成結構化 JSON。\n' +
+                    '請依照影片時間軸，從頭到尾完整拆解出「每一個主要話題／段落」（長影片或直播應拆解出 8～15 個話題，不可遺漏後半段與 Q&A）：\n' +
+                    '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
+                    '2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。\n' +
+                    '3. title：影片的完整標題。\n' +
+                    '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
+                    '5. summary：用 2 到 3 句話寫出這支影片的核心主旨與整體結論。\n' +
+                    '6. topics：依時間順序完整列出影片中討論到的主要話題，每個話題物件必須包含：\n' +
+                    '   - title：具體明確的話題標題。\n' +
+                    '   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
+                    '   - summary：2 到 4 句完整的說明段落，清楚交代背景脈絡與核心觀點。\n' +
+                    '   - details：字串陣列，記錄 3 到 6 條具體細節，包含操作條件、數據、案例與推論。\n' +
+                    '   - quotes：可選字串陣列，若該段有經典金句可摘錄 1 句，否則回傳空陣列。\n' +
+                    '7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
+            } else {
+                promptText =
+                    '請觀看並分析這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成精簡的結構化 JSON：\n' +
+                    '1. category：必須從以下 8 個分類中選擇最適合的一個：' + CATEGORIES.join('、') + '。\n' +
+                    '2. tags：提供 2 到 4 個簡短精準的關鍵字標籤（不需加 # 符號）。\n' +
+                    '3. title：影片的完整標題。\n' +
+                    '4. channel：頻道名稱（若無法辨識則留空字串）。\n' +
+                    '5. summary：用 1 到 2 句話寫出這支影片的核心結論。\n' +
+                    '6. topics：列出 3 到 5 個最核心的重點段落，每個物件包含：\n' +
+                    '   - title：簡短明確的重點標題。\n' +
+                    '   - timestamp：關鍵時間點（格式為 HH:MM:SS 或 MM:SS）。\n' +
+                    '   - summary：1 到 2 句精煉說明。\n' +
+                    '   - details：1 到 2 條補充細節或案例。\n' +
+                    '   - quotes：回傳空陣列即可。\n' +
+                    '7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。';
+            }
 
             const payload = {
                 contents: [
@@ -919,7 +956,7 @@
                 ],
                 generationConfig: {
                     temperature: 0.3,
-                    maxOutputTokens: 16384,
+                    maxOutputTokens: maxTokens,
                     responseMimeType: 'application/json',
                     responseSchema: {
                         type: 'OBJECT',
@@ -937,7 +974,8 @@
                                         title: { type: 'STRING' },
                                         timestamp: { type: 'STRING' },
                                         summary: { type: 'STRING' },
-                                        details: { type: 'ARRAY', items: { type: 'STRING' } }
+                                        details: { type: 'ARRAY', items: { type: 'STRING' } },
+                                        quotes: { type: 'ARRAY', items: { type: 'STRING' } }
                                     },
                                     required: ['title', 'summary', 'details']
                                 }
@@ -1066,7 +1104,8 @@
 
                 const topicsText = topicsArr.map(function (t) {
                     const detailsStr = Array.isArray(t.details) ? t.details.join(' ') : '';
-                    return (t.title || '') + ' ' + (t.summary || '') + ' ' + detailsStr;
+                    const quotesStr = Array.isArray(t.quotes) ? t.quotes.join(' ') : '';
+                    return (t.title || '') + ' ' + (t.summary || '') + ' ' + detailsStr + ' ' + quotesStr;
                 });
                 const legacyText = legacyArr.map(function (k) {
                     return (k.subtitle || k.title || '') + ' ' + (k.content || k.text || '');
@@ -1120,8 +1159,15 @@
             const totalItems = hasTopics ? topicsList.length : legacyList.length;
 
             const modeLabel = hasTopics
-                ? (rec.mode === 'concise' ? ('精簡重點 · 共 ' + totalItems + ' 個段落') : ('完整詳解 · 共 ' + totalItems + ' 個話題'))
+                ? (rec.mode === 'ultra'
+                    ? ('極致深研 · 共 ' + totalItems + ' 個話題')
+                    : (rec.mode === 'concise'
+                        ? ('精簡重點 · 共 ' + totalItems + ' 個段落')
+                        : ('完整詳解 · 共 ' + totalItems + ' 個話題')))
                 : ('舊版摘要 · 共 ' + totalItems + ' 點（可按重新解析升級）');
+            const modeBadgeCls = rec.mode === 'ultra'
+                ? 'text-red-700 bg-red-50 border-red-200'
+                : 'text-gray-600 bg-gray-100 border-gray-200/80';
 
             const isExpanded = expandedRecords.has(rec.id);
             const PREVIEW_LIMIT = 3;
@@ -1150,6 +1196,16 @@
                         }).join('') + '</ul>'
                         : '';
 
+                    const quotesArr = Array.isArray(topic && topic.quotes) ? topic.quotes.filter(function (q) { return q && String(q).trim(); }) : [];
+                    const quotesHTML = quotesArr.length > 0
+                        ? '<div class="mt-3 p-3 bg-amber-50/70 border-l-4 border-amber-400 rounded-r-xl space-y-1.5">' +
+                            '<div class="text-xs font-bold text-amber-800">💬 講者原話／金句</div>' +
+                            quotesArr.map(function (q) {
+                                return '<p class="text-sm text-amber-950/90 italic leading-relaxed">「' + escapeHTML(String(q).replace(/^[「"']|[」"']$/g, '')) + '」</p>';
+                            }).join('') +
+                          '</div>'
+                        : '';
+
                     return '<div class="p-3.5 sm:p-4 bg-white border border-gray-200/90 rounded-xl space-y-2">' +
                         '<div class="flex items-start justify-between gap-2.5">' +
                             '<div class="flex items-start gap-2.5 min-w-0">' +
@@ -1159,7 +1215,7 @@
                             tsBadge +
                         '</div>' +
                         (topic.summary ? '<p class="text-sm text-gray-700 leading-relaxed pl-0 sm:pl-8">' + escapeHTML(topic.summary) + '</p>' : '') +
-                        '<div class="pl-0 sm:pl-8">' + detailsHTML + '</div>' +
+                        '<div class="pl-0 sm:pl-8">' + detailsHTML + quotesHTML + '</div>' +
                         '</div>';
                 }).join('');
 
@@ -1232,7 +1288,7 @@
                         '<div class="space-y-2">' +
                             '<div class="flex flex-wrap items-center gap-1.5">' +
                                 '<span class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold border rounded-full ' + badgeStyle + '">' + escapeHTML(rec.category || '其他') + '</span>' +
-                                '<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 border border-gray-200/80 rounded-full">' + escapeHTML(modeLabel) + '</span>' +
+                                '<span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold border rounded-full ' + modeBadgeCls + '">' + escapeHTML(modeLabel) + '</span>' +
                                 tagsHTML +
                             '</div>' +
                             '<h3 class="text-base sm:text-lg font-bold text-gray-900 leading-snug">' + escapeHTML(rec.title || '未命名影片') + '</h3>' +
@@ -1328,6 +1384,13 @@
                     if (topic.summary) md += topic.summary + '\n';
                     if (Array.isArray(topic.details)) {
                         topic.details.forEach(function (d) { md += '* ' + d + '\n'; });
+                    }
+                    if (Array.isArray(topic.quotes) && topic.quotes.length > 0) {
+                        topic.quotes.forEach(function (q) {
+                            if (q && String(q).trim()) {
+                                md += '> 💬 「' + String(q).replace(/^[「"']|[」"']$/g, '') + '」\n';
+                            }
+                        });
                     }
                     md += '\n';
                 });
