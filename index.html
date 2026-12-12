@@ -150,14 +150,39 @@
                         <span id="analyzeBtnText">開始分析整理</span>
                     </button>
                 </div>
+
+                <!-- 整理模式切換 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                    <div class="inline-flex items-center p-1 bg-gray-200/70 rounded-xl self-start">
+                        <button
+                            type="button"
+                            id="modeDetailedBtn"
+                            onclick="setAnalysisMode('detailed')"
+                            class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-gray-900 shadow-xs"
+                        >
+                            完整詳解（逐段截錄）
+                        </button>
+                        <button
+                            type="button"
+                            id="modeConciseBtn"
+                            onclick="setAnalysisMode('concise')"
+                            class="px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all text-gray-600 hover:text-gray-900"
+                        >
+                            精簡重點（快速瀏覽）
+                        </button>
+                    </div>
+                    <p id="modeHintText" class="text-xs text-gray-500 px-0.5">
+                        將依時間軸完整拆解每個話題、論點、數據與案例（適合長影片與直播）。
+                    </p>
+                </div>
             </form>
 
             <!-- 載入狀態提示 -->
             <div id="loadingBox" class="hidden mt-4 p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3.5 animate-fade-in">
                 <div class="w-5 h-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
                 <div class="text-sm">
-                    <p class="font-semibold text-gray-900" id="loadingTitle">正在透過 Gemini 讀取並分析影片內容...</p>
-                    <p class="text-gray-500 text-xs mt-0.5">較長的影片可能需要 15～30 秒，請稍候勿關閉視窗。</p>
+                    <p class="font-semibold text-gray-900" id="loadingTitle">正在透過 Gemini 深度讀取並逐段整理影片內容...</p>
+                    <p class="text-gray-500 text-xs mt-0.5">完整詳解模式會拆解所有話題與細節，長影片約需 20～45 秒，請稍候勿關閉視窗。</p>
                 </div>
             </div>
 
@@ -326,87 +351,85 @@
         // ==========================================
         // 1. 常數與預設分類設定
         // ==========================================
-        const STORAGE_KEY_RECORDS = 'yt_summary_records_v1';
-        const STORAGE_KEY_API = 'yt_summary_api_key';
-        const STORAGE_KEY_MODEL = 'yt_summary_model';
-        const STORAGE_KEY_CUSTOM_MODEL = 'yt_summary_custom_model';
-        const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-        const PRESET_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-pro'];
-
-        const CATEGORIES = [
-            '財經投資',
-            '科技與工程',
-            '運動健康',
-            '汽機車',
-            '旅遊生活',
-            '知識學習',
-            '娛樂影音',
-            '其他'
-        ];
-
-        // 各分類的柔和標籤配色
-        const CATEGORY_STYLES = {
-            '財經投資': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            '科技與工程': 'bg-blue-50 text-blue-700 border-blue-200',
-            '運動健康': 'bg-orange-50 text-orange-700 border-orange-200',
-            '汽機車': 'bg-slate-100 text-slate-700 border-slate-300',
-            '旅遊生活': 'bg-amber-50 text-amber-700 border-amber-200',
-            '知識學習': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-            '娛樂影音': 'bg-pink-50 text-pink-700 border-pink-200',
-            '其他': 'bg-gray-100 text-gray-700 border-gray-200'
-        };
-
-        // 首次開啟時的預載範例資料
+        // 首次開啟時的預載範例資料（新版多話題完整詳解結構）
         const SAMPLE_RECORD = {
             id: 'sample-64R1wSaoL8k',
             videoId: '64R1wSaoL8k',
             url: 'https://www.youtube.com/watch?v=64R1wSaoL8k',
+            mode: 'detailed',
             category: '財經投資',
             tags: ['0050', '長期投資', '資產配置', '人物專訪'],
             title: '從朋友家打地鋪、比特幣被洗光、炒股被套牢...他悟出「投資奧義」：不管賺賠，生活別跟著股價跑！｜ft.黃鐙輝｜投資改變了他們的生活',
             channel: '【CMoney理財寶】官方頻道',
             summary: '藝人黃鐙輝回顧自己從無收入打地鋪、歷經比特幣挖礦失利與個股套牢，最終轉向長期紀律買進 0050 的心路歷程，強調「先顧好本業累積本金、只用閒錢投資、讓生活不受股價波動影響」才是健康且能致富的投資核心。',
-            keyPoints: [
+            topics: [
                 {
-                    subtitle: '投資是放大價值的工具，前提是先有本金',
-                    content: '黃鐙輝提醒年輕人別急著當全職投資者或借錢開槓桿，因為如果自身沒有累積盈餘與價值，投資反而容易讓人陷入斷頭風險。',
-                    timestamp: '00:01:44'
+                    title: '投資是放大價值的工具，前提是先有本金與本業',
+                    timestamp: '00:01:44',
+                    summary: '訪談開場黃鐙輝便點出多數新手最常犯的錯：把投資當成一夜致富的捷徑。他認為投資只是放大自身價值的槓桿，如果本業沒有穩定現金流與盈餘，貿然進場反而容易承受不住波動。',
+                    details: [
+                        '強烈不建議年輕人在沒有本金與穩定收入前，就急著當全職投資者或借錢開槓桿。',
+                        '強調「本業優先」：先在工作上累積實力與第一桶金，再用閒錢讓資產慢慢複利。',
+                        '提醒開槓桿一旦遇上市場反轉，很容易面臨斷頭風險，連帶拖垮原本的生活。'
+                    ]
                 },
                 {
-                    subtitle: '從工程師轉戰演藝圈，成家成為理財轉折點',
-                    content: '早期為了追夢在朋友家打地鋪、靠友情贊助度日，直到結婚生子並接演電影後，心態轉為扛起家庭責任，不再挑工作並開始腳踏實地存錢。',
-                    timestamp: '00:06:58'
+                    title: '從竹科工程師轉戰演藝圈，成家成為理財轉折點',
+                    timestamp: '00:06:58',
+                    summary: '回顧早期為了追逐演藝夢辭掉工程師工作，曾度過一段在朋友家打地鋪、靠友情贊助度日的低潮期，直到結婚生子才真正覺醒並建立理財觀念。',
+                    details: [
+                        '剛入行收入極度不穩定，幾乎沒有儲蓄概念，常常入不敷出。',
+                        '結婚生子並接演電影後，心態從「追夢」轉為「扛起家庭責任」，開始不再挑工作、全力接案存錢。',
+                        '體會到家庭責任是促使自己正視財務規劃與資產配置的最大動力。'
+                    ]
                 },
                 {
-                    subtitle: '買房學會善用低利槓桿',
-                    content: '在岳母與製作人鼓勵下買了南港第一間房後，他體會到在通膨環境下，長期持有優質資產會增值，而固定金額的低利房貸負債反而會隨時間實質貶值。',
-                    timestamp: '00:14:23'
+                    title: '南港買房初體驗：體會通膨與低利房貸的正向槓桿',
+                    timestamp: '00:14:23',
+                    summary: '在岳母與製作人的鼓勵下咬牙買下南港第一間房，這次經驗讓他第一次親身理解「好資產抗通膨」與「低利負債隨時間貶值」的財務邏輯。',
+                    details: [
+                        '當初買房時也曾擔心房貸壓力過重，但實際持有後發現房地產長期隨通膨增值。',
+                        '固定金額的低利房貸在通膨環境下，實質購買力負擔會隨時間越來越輕。',
+                        '學會善用銀行提供的低利率與寬限期工具，而非盲目排斥所有負債。'
+                    ]
                 },
                 {
-                    subtitle: '多次高風險投資踩雷的教訓',
-                    content: '歷經比特幣挖礦公司倒閉血本無歸、南港輪胎套牢七年、疫情口罩股大賺後轉戰處置股吐回獲利，以及長榮海運抄底被套等慘痛經驗。',
-                    timestamp: '00:18:12'
+                    title: '多次高風險投資踩雷的慘痛教訓',
+                    timestamp: '00:18:12',
+                    summary: '黃鐙輝坦承自己在建立正確投資觀念前繳過非常多學費，從加密貨幣到熱門題材股幾乎都踩過雷，這些虧損成為他日後轉向大盤 ETF 的關鍵契機。',
+                    details: [
+                        '比特幣挖礦踩雷：投入資金參與挖礦公司，最終公司倒閉導致本金幾乎血本無歸。',
+                        '個股長期套牢：曾買進南港輪胎卻套牢長達七年，體會到資金被卡死的機會成本。',
+                        '追高題材股吐回獲利：疫情期間靠口罩股（美德醫）大賺一筆，卻因心態膨脹轉戰處置股把獲利全數吐回。',
+                        '抄底航運股被套：在長榮海運高檔回落時進場抄底卻一路套牢，深刻體會「擦鞋童理論」與追高的危險。'
+                    ]
                 },
                 {
-                    subtitle: '悟出「投資奧義」與 0050 長抱心法',
-                    content: '正確的投資是不管漲跌賺賠，都不能影響原本的生活與心情。現在對 0050 採取「只進不出、有閒錢就分批塞進去」的策略，除非有大額資金需求絕不輕易賣出。',
-                    timestamp: '00:31:52'
+                    title: '悟出「投資奧義」與 0050 長抱紀律心法',
+                    timestamp: '00:31:52',
+                    summary: '歷經大起大落後，他總結出自己的投資奧義：真正健康的投資，是不管市場漲跌賺賠，都不能影響你原本的生活品質與心情。',
+                    details: [
+                        '將核心資金轉向元大台灣50（0050），採取「只進不出、有閒錢就分批買進」的紀律策略。',
+                        '不預測短期高低點、不頻繁盯盤，除非有重大資金需求否則絕不輕易賣出。',
+                        '三年前忍住沒花 400 多萬買新車，將資金續放 0050 後資產已翻倍至約 800 萬，親身驗證延遲享樂的複利威力。',
+                        '設定長期目標將資產雪球滾到 1 億元，以保守年化 5% 報酬率換取每年 500 萬元被動收入。'
+                    ]
                 },
                 {
-                    subtitle: '延遲享樂與退休雪球目標',
-                    content: '三年前忍住沒花 400 多萬買新車，將資金續放 0050 後資產已翻倍至約 800 萬；長期目標是滾到 1 億元，以保守年化 5% 換取每年 500 萬被動收入。',
-                    timestamp: '00:36:46'
-                },
-                {
-                    subtitle: '給新手與收入不固定者的建議',
-                    content: '新手可從零股小額體驗，選擇 0050 除了台積電外還有聯發科、台達電等權值股分散風險；若目前沒錢，當務之急是強化本業累積第一桶金。',
-                    timestamp: '00:39:42'
+                    title: '給投資新手與收入不固定者的實戰建議',
+                    timestamp: '00:39:42',
+                    summary: '針對剛起步的小資族與自由工作者，黃鐙輝給出務實的起步步驟，強調先建立參與感與風險分散意識。',
+                    details: [
+                        '新手可從零股小額買進開始體驗市場波動，不必等到存到一整張才進場。',
+                        '選擇 0050 除了持有台積電外，還涵蓋聯發科、台達電等台灣權值股，具備自動汰弱留強與分散單一個股風險的優勢。',
+                        '若目前手邊真的沒有多餘資金，當務之急是投資自己的腦袋與本業技能，先把主動收入拉高。'
+                    ]
                 }
             ],
             mentions: [
                 { label: '受訪人物', items: '黃鐙輝' },
                 { label: '提及投資標的', items: '元大台灣50（0050）、台積電、聯發科、台達電、南港輪胎、美德醫、長榮、比特幣、實體黃金、房地產（南港）' },
-                { label: '提及概念', items: '擦鞋童理論、寬限期與通膨槓桿、定期定額、資產配置' }
+                { label: '提及概念', items: '擦鞋童理論、寬限期與通膨槓桿、定期定額、延遲享樂、資產配置' }
             ],
             createdAt: Date.now()
         };
@@ -414,6 +437,8 @@
         // 應用程式狀態
         let records = [];
         let activeCategory = '全部';
+        let analysisMode = 'detailed'; // 'detailed' | 'concise'
+        let expandedRecords = new Set();
         let pendingDeleteId = null;
         let toastTimer = null;
 
@@ -625,6 +650,23 @@
         // ==========================================
         // 5. 呼叫 Gemini REST API 分析 YouTube 影片
         // ==========================================
+        function setAnalysisMode(mode) {
+            analysisMode = mode === 'concise' ? 'concise' : 'detailed';
+            const detailedBtn = document.getElementById('modeDetailedBtn');
+            const conciseBtn = document.getElementById('modeConciseBtn');
+            const hint = document.getElementById('modeHintText');
+
+            if (analysisMode === 'detailed') {
+                detailedBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-gray-900 shadow-xs';
+                conciseBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all text-gray-600 hover:text-gray-900';
+                hint.textContent = '將依時間軸完整拆解每個話題、論點、數據與案例（適合長影片與直播）。';
+            } else {
+                conciseBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-gray-900 shadow-xs';
+                detailedBtn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all text-gray-600 hover:text-gray-900';
+                hint.textContent = '快速萃取出 4～6 個核心重點，適合短影片或快速瀏覽。';
+            }
+        }
+
         async function handleAnalyzeSubmit(event) {
             event.preventDefault();
             hideError();
@@ -644,25 +686,30 @@
             }
 
             const normalizedUrl = `https://www.youtube.com/watch?v=${videoId}`;
-            setLoading(true);
+            setLoading(true, analysisMode === 'detailed'
+                ? '正在透過 Gemini 深度讀取並逐段整理影片內容...'
+                : '正在透過 Gemini 快速萃取影片重點...');
 
             try {
-                const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel());
+                const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel(), analysisMode);
+                const newId = 'rec-' + Date.now();
                 const newRecord = {
-                    id: 'rec-' + Date.now(),
+                    id: newId,
                     videoId: videoId,
                     url: normalizedUrl,
+                    mode: analysisMode,
                     category: CATEGORIES.includes(result.category) ? result.category : '其他',
                     tags: Array.isArray(result.tags) ? result.tags.slice(0, 5) : [],
                     title: result.title || '未命名影片',
                     channel: result.channel || '',
                     summary: result.summary || '',
-                    keyPoints: Array.isArray(result.keyPoints) ? result.keyPoints : [],
+                    topics: Array.isArray(result.topics) ? result.topics : [],
                     mentions: Array.isArray(result.mentions) ? result.mentions : [],
                     createdAt: Date.now()
                 };
 
                 records.unshift(newRecord);
+                expandedRecords.add(newId); // 最新分析的卡片預設完整展開
                 saveRecords();
 
                 // 清空輸入框並切換至「全部」以顯示最新結果
@@ -671,7 +718,7 @@
                 activeCategory = '全部';
                 renderCategoryFilters();
                 renderRecords();
-                showToast('影片分析與整理完成！');
+                showToast(analysisMode === 'detailed' ? '影片完整詳解整理完成！' : '影片重點整理完成！');
             } catch (err) {
                 showError('分析影片時發生錯誤', err.message || '請確認 API Key 是否正確、影片是否為公開狀態，或稍後再試。');
             } finally {
@@ -679,16 +726,78 @@
             }
         }
 
-        async function callGeminiForYouTube(youtubeUrl, apiKey, model) {
+        // 重新解析既有影片紀錄（可用目前選擇的模式與模型升級舊紀錄）
+        async function reanalyzeRecord(id) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            hideError();
+
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                showError('尚未設定 Gemini API Key', '請先點擊右上角的「API 設定」貼上您的金鑰。');
+                openSettingsModal();
+                return;
+            }
+
+            const normalizedUrl = `https://www.youtube.com/watch?v=${rec.videoId}`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setLoading(true, `正在以「${analysisMode === 'detailed' ? '完整詳解' : '精簡重點'}」模式重新解析《${rec.title.slice(0, 18)}...》`);
+
+            try {
+                const result = await callGeminiForYouTube(normalizedUrl, apiKey, getModel(), analysisMode);
+                rec.mode = analysisMode;
+                rec.category = CATEGORIES.includes(result.category) ? result.category : rec.category;
+                rec.tags = Array.isArray(result.tags) && result.tags.length ? result.tags.slice(0, 5) : rec.tags;
+                rec.title = result.title || rec.title;
+                rec.channel = result.channel || rec.channel;
+                rec.summary = result.summary || rec.summary;
+                rec.topics = Array.isArray(result.topics) ? result.topics : [];
+                delete rec.keyPoints; // 升級為新版 topics 結構
+                rec.mentions = Array.isArray(result.mentions) ? result.mentions : [];
+                rec.createdAt = Date.now();
+
+                expandedRecords.add(rec.id);
+                saveRecords();
+                renderCategoryFilters();
+                renderRecords();
+                showToast('已完成重新解析並更新筆記！');
+            } catch (err) {
+                showError('重新解析時發生錯誤', err.message || '請確認 API Key 或稍後再試。');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function callGeminiForYouTube(youtubeUrl, apiKey, model, mode = 'detailed') {
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-            const promptText = `請觀看並分析這支 YouTube 影片，並嚴格使用「繁體中文（台灣用語）」整理成結構化 JSON：
+            const isDetailed = mode === 'detailed';
+            const promptText = isDetailed
+                ? `你是一位極度細心且專業的影片內容筆記整理師。請完整觀看這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成結構化 JSON。
+【最高原則：絕對不可過度濃縮或省略內容！】
+請依照影片時間軸，從頭到尾完整拆解出「每一個獨立話題／段落」（若是 30～60 分鐘以上的長影片或直播，應拆解出 8～15 個以上完整話題，絕不可遺漏後半段、Q&A 問答、個股／案例分析或結尾總結）：
+1. category：必須從以下 8 個分類中選擇最適合的一個：${CATEGORIES.join('、')}。
+2. tags：提供 3 到 5 個精準的關鍵字標籤（不需加 # 符號）。
+3. title：影片的完整標題。
+4. channel：頻道名稱（若無法辨識則留空字串）。
+5. summary：用 2 到 3 句話寫出這支影片的核心主旨與整體結論。
+6. topics：依時間順序完整列出影片中討論到的「每一個話題」，每個話題物件必須包含：
+   - title：具體明確的話題標題。
+   - timestamp：該話題開始的時間點（格式為 HH:MM:SS 或 MM:SS）。
+   - summary：2 到 4 句完整的說明段落，清楚交代該話題的背景脈絡、討論原因與核心觀點。
+   - details：字串陣列，每個話題必須詳實截錄 3 到 6 條以上的具體細節，包含提到的操作條件、具體數據與數字、實戰案例、原話精髓、正反比較或觀眾提問解答，內容越完整、越有資訊量越好。
+7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品、書籍或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。`
+                : `請觀看並分析這支 YouTube 影片，嚴格使用「繁體中文（台灣用語）」整理成精簡的結構化 JSON：
 1. category：必須從以下 8 個分類中選擇最適合的一個：${CATEGORIES.join('、')}。
 2. tags：提供 2 到 4 個簡短精準的關鍵字標籤（不需加 # 符號）。
 3. title：影片的完整標題。
 4. channel：頻道名稱（若無法辨識則留空字串）。
 5. summary：用 1 到 2 句話寫出這支影片的核心結論。
-6. keyPoints：列出 4 到 7 個核心重點，每個重點包含 subtitle（簡短小標題）、content（具體內容說明）、timestamp（關鍵時間點，格式為 HH:MM:SS 或 MM:SS，若無法確定則留空字串）。
+6. topics：列出 4 到 6 個最核心的重點段落，每個物件包含：
+   - title：簡短明確的重點標題。
+   - timestamp：關鍵時間點（格式為 HH:MM:SS 或 MM:SS）。
+   - summary：1 到 2 句精煉說明。
+   - details：1 到 2 條補充細節或案例（可為簡短陣列）。
 7. mentions：列出影片中提到的重要人物、投資標的、工具、地點、商品或專有名詞（分組為 label 與 items 字串）；若無則回傳空陣列。`;
 
             const payload = {
@@ -707,6 +816,7 @@
                     }
                 ],
                 generationConfig: {
+                    maxOutputTokens: 16384,
                     responseMimeType: 'application/json',
                     responseSchema: {
                         type: 'OBJECT',
@@ -719,16 +829,20 @@
                             title: { type: 'STRING' },
                             channel: { type: 'STRING' },
                             summary: { type: 'STRING' },
-                            keyPoints: {
+                            topics: {
                                 type: 'ARRAY',
                                 items: {
                                     type: 'OBJECT',
                                     properties: {
-                                        subtitle: { type: 'STRING' },
-                                        content: { type: 'STRING' },
-                                        timestamp: { type: 'STRING' }
+                                        title: { type: 'STRING' },
+                                        timestamp: { type: 'STRING' },
+                                        summary: { type: 'STRING' },
+                                        details: {
+                                            type: 'ARRAY',
+                                            items: { type: 'STRING' }
+                                        }
                                     },
-                                    required: ['subtitle', 'content']
+                                    required: ['title', 'summary', 'details']
                                 }
                             },
                             mentions: {
@@ -743,7 +857,7 @@
                                 }
                             }
                         },
-                        required: ['category', 'tags', 'title', 'summary', 'keyPoints']
+                        required: ['category', 'tags', 'title', 'summary', 'topics']
                     }
                 }
             };
@@ -840,36 +954,27 @@
                     return false;
                 }
                 if (!query) return true;
+                const topicsText = (rec.topics || []).map(t => `${t.title} ${t.summary} ${(t.details || []).join(' ')}`);
+                const legacyPointsText = (rec.keyPoints || []).map(k => `${k.subtitle} ${k.content}`);
                 const haystack = [
                     rec.title,
                     rec.channel,
                     rec.category,
                     rec.summary,
                     ...(rec.tags || []),
-                    ...(rec.keyPoints || []).map(k => `${k.subtitle} ${k.content}`),
+                    ...topicsText,
+                    ...legacyPointsText,
                     ...(rec.mentions || []).map(m => `${m.label} ${m.items}`)
                 ].join(' ').toLowerCase();
                 return haystack.includes(query);
             });
-
-            countEl.textContent = `顯示 ${filtered.length} / 共 ${records.length} 筆紀錄`;
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = '';
-                emptyEl.classList.remove('hidden');
-                return;
+        function toggleTopicsExpand(id) {
+            if (expandedRecords.has(id)) {
+                expandedRecords.delete(id);
+            } else {
+                expandedRecords.add(id);
             }
-
-            emptyEl.classList.add('hidden');
-            listEl.innerHTML = filtered.map(rec => buildCardHTML(rec)).join('');
-        }
-
-        function escapeHTML(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            renderRecords();
         }
 
         function buildCardHTML(rec) {
@@ -882,29 +987,120 @@
                 return `<span class="inline-block px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-md">#${escapeHTML(cleanTag)}</span>`;
             }).join('');
 
-            const keyPointsHTML = (rec.keyPoints || []).map(kp => {
-                let tsBadge = '';
-                if (kp.timestamp && kp.timestamp.trim()) {
-                    const cleanTs = kp.timestamp.replace(/[\[\]]/g, '').trim();
-                    const secs = parseTimestampToSeconds(cleanTs);
-                    const jumpUrl = `https://www.youtube.com/watch?v=${rec.videoId}&t=${secs}s`;
-                    tsBadge = `
-                        <a href="${jumpUrl}" target="_blank" rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 text-xs font-mono font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/70 rounded-md transition-colors align-baseline"
-                           title="點擊跳轉至影片 ${escapeHTML(cleanTs)}">
-                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            ${escapeHTML(cleanTs)}
-                        </a>`;
-                }
-                return `
-                    <li class="flex items-start gap-2.5 text-sm leading-relaxed text-gray-700">
-                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0"></span>
-                        <div>
-                            <strong class="font-semibold text-gray-900">${escapeHTML(kp.subtitle)}</strong>：${escapeHTML(kp.content)}${tsBadge}
+            // 支援新版 topics 與向下相容舊版 keyPoints
+            const hasTopics = Array.isArray(rec.topics) && rec.topics.length > 0;
+            const totalTopics = hasTopics ? rec.topics.length : (rec.keyPoints || []).length;
+            const modeLabel = hasTopics
+                ? (rec.mode === 'concise' ? `精簡重點 · 共 ${totalTopics} 個段落` : `完整詳解 · 共 ${totalTopics} 個話題`)
+                : `舊版摘要 · 共 ${totalTopics} 點（可按重新解析升級）`;
+
+            const isExpanded = expandedRecords.has(rec.id);
+            const PREVIEW_LIMIT = 3;
+            let contentListHTML = '';
+
+            if (hasTopics) {
+                const visibleTopics = isExpanded ? rec.topics : rec.topics.slice(0, PREVIEW_LIMIT);
+                const topicsItemsHTML = visibleTopics.map((topic, idx) => {
+                    let tsBadge = '';
+                    if (topic.timestamp && topic.timestamp.trim()) {
+                        const cleanTs = topic.timestamp.replace(/[\[\]]/g, '').trim();
+                        const secs = parseTimestampToSeconds(cleanTs);
+                        const jumpUrl = `https://www.youtube.com/watch?v=${rec.videoId}&t=${secs}s`;
+                        tsBadge = `
+                            <a href="${jumpUrl}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/80 rounded-lg transition-colors shrink-0"
+                               title="點擊跳轉至影片 ${escapeHTML(cleanTs)}">
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                ${escapeHTML(cleanTs)}
+                            </a>`;
+                    }
+
+                    const detailsHTML = Array.isArray(topic.details) && topic.details.length > 0
+                        ? `<ul class="mt-2.5 space-y-1.5 pl-1">
+                            ${topic.details.map(d => `
+                                <li class="flex items-start gap-2 text-sm text-gray-700 leading-relaxed">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-400 mt-2 shrink-0"></span>
+                                    <span>${escapeHTML(d)}</span>
+                                </li>
+                            `).join('')}
+                           </ul>`
+                        : '';
+
+                    return `
+                        <div class="p-3.5 sm:p-4 bg-white border border-gray-200/90 rounded-xl space-y-2">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="flex items-start gap-2.5 min-w-0">
+                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-gray-900 text-white text-xs font-bold shrink-0 mt-0.5">${idx + 1}</span>
+                                    <h5 class="text-sm sm:text-base font-bold text-gray-900 leading-snug">${escapeHTML(topic.title)}</h5>
+                                </div>
+                                ${tsBadge}
+                            </div>
+                            ${topic.summary ? `<p class="text-sm text-gray-700 leading-relaxed pl-0 sm:pl-8">${escapeHTML(topic.summary)}</p>` : ''}
+                            <div class="pl-0 sm:pl-8">${detailsHTML}</div>
                         </div>
-                    </li>
+                    `;
+                }).join('');
+
+                const toggleBtnHTML = rec.topics.length > PREVIEW_LIMIT ? `
+                    <button
+                        type="button"
+                        onclick="toggleTopicsExpand('${rec.id}')"
+                        class="w-full mt-3 py-2.5 px-4 text-xs sm:text-sm font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                    >
+                        <span>${isExpanded ? '收合部分話題' : `展開全部 ${rec.topics.length} 個完整話題（還有 ${rec.topics.length - PREVIEW_LIMIT} 個）`}</span>
+                        <svg class="w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                ` : '';
+
+                contentListHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-bold text-gray-500 tracking-wider">【完整話題逐段整理】</h4>
+                            <span class="text-xs text-gray-400 font-medium">共 ${rec.topics.length} 個話題</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${topicsItemsHTML}
+                        </div>
+                        ${toggleBtnHTML}
+                    </div>
                 `;
-            }).join('');
+            } else {
+                // 向下相容舊版 keyPoints
+                const keyPointsHTML = (rec.keyPoints || []).map(kp => {
+                    let tsBadge = '';
+                    if (kp.timestamp && kp.timestamp.trim()) {
+                        const cleanTs = kp.timestamp.replace(/[\[\]]/g, '').trim();
+                        const secs = parseTimestampToSeconds(cleanTs);
+                        const jumpUrl = `https://www.youtube.com/watch?v=${rec.videoId}&t=${secs}s`;
+                        tsBadge = `
+                            <a href="${jumpUrl}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 text-xs font-mono font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/70 rounded-md transition-colors align-baseline"
+                               title="點擊跳轉至影片 ${escapeHTML(cleanTs)}">
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                ${escapeHTML(cleanTs)}
+                            </a>`;
+                    }
+                    return `
+                        <li class="flex items-start gap-2.5 text-sm leading-relaxed text-gray-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0"></span>
+                            <div>
+                                <strong class="font-semibold text-gray-900">${escapeHTML(kp.subtitle)}</strong>：${escapeHTML(kp.content)}${tsBadge}
+                            </div>
+                        </li>
+                    `;
+                }).join('');
+
+                contentListHTML = `
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-500 tracking-wider mb-2.5">【影片重點整理】</h4>
+                        <ul class="space-y-2.5">
+                            ${keyPointsHTML}
+                        </ul>
+                    </div>
+                `;
+            }
 
             const hasMentions = Array.isArray(rec.mentions) && rec.mentions.length > 0;
             const mentionsHTML = hasMentions ? `
@@ -940,10 +1136,13 @@
 
                         <div class="flex-1 min-w-0 flex flex-col justify-between gap-3">
                             <div class="space-y-2">
-                                <!-- 分類與標籤 -->
-                                <div class="flex flex-wrap items-center gap-2">
+                                <!-- 分類、詳盡度與標籤 -->
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold border rounded-full ${badgeStyle}">
                                         ${escapeHTML(rec.category)}
+                                    </span>
+                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100/90 border border-gray-200/80 rounded-full">
+                                        ${escapeHTML(modeLabel)}
                                     </span>
                                     ${tagsHTML}
                                 </div>
@@ -962,10 +1161,14 @@
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                 </a>
 
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <select onchange="changeRecordCategory('${rec.id}', this.value)" aria-label="修改分類" class="text-xs text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none">
                                         ${categoryOptions}
                                     </select>
+                                    <button onclick="reanalyzeRecord('${rec.id}')" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors" title="用目前選擇的模式與模型重新深度解析">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                        <span>重新解析</span>
+                                    </button>
                                     <button onclick="copyRecordMarkdown('${rec.id}')" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors" title="複製 Markdown 格式">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                                         <span>複製 MD</span>
@@ -978,8 +1181,8 @@
                         </div>
                     </div>
 
-                    <!-- 卡片內容：一句話總結、重點整理、延伸資訊 -->
-                    <div class="p-4 sm:p-6 space-y-5">
+                    <!-- 卡片內容：一句話總結、完整話題整理、延伸資訊 -->
+                    <div class="p-4 sm:p-6 space-y-5 bg-gray-50/30">
                         <!-- 一句話總結 -->
                         <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-3.5 sm:p-4">
                             <h4 class="text-xs font-bold text-gray-500 tracking-wider mb-1.5">【一句話總結】</h4>
@@ -988,13 +1191,8 @@
                             </p>
                         </div>
 
-                        <!-- 影片重點整理 -->
-                        <div>
-                            <h4 class="text-xs font-bold text-gray-500 tracking-wider mb-2.5">【影片重點整理】</h4>
-                            <ul class="space-y-2.5">
-                                ${keyPointsHTML}
-                            </ul>
-                        </div>
+                        <!-- 完整話題逐段整理（或舊版重點） -->
+                        ${contentListHTML}
 
                         <!-- 延伸資訊 -->
                         ${mentionsHTML}
@@ -1039,16 +1237,34 @@
         function recordToMarkdown(rec) {
             const tagsStr = (rec.tags || []).map(t => `#${t.replace(/^#/, '')}`).join(' ');
             const titleLine = rec.channel ? `${rec.title}（${rec.channel}）` : rec.title;
-            const pointsStr = (rec.keyPoints || []).map(kp => {
-                const ts = kp.timestamp ? ` [${kp.timestamp.replace(/[\[\]]/g, '')}]` : '';
-                return `* **${kp.subtitle}**：${kp.content}${ts}`;
-            }).join('\n');
 
             let md = `**【影片分類】** ${rec.category}${tagsStr ? ' / ' + tagsStr : ''}\n`;
             md += `**【影片標題】** ${titleLine}\n`;
             md += `**【影片連結】** ${rec.url}\n\n`;
             md += `**【一句話總結】**\n${rec.summary}\n\n`;
-            md += `**【影片重點整理】**\n${pointsStr}\n`;
+
+            if (Array.isArray(rec.topics) && rec.topics.length > 0) {
+                md += `**【完整話題逐段整理】**\n\n`;
+                rec.topics.forEach((topic, idx) => {
+                    const ts = topic.timestamp ? ` [${topic.timestamp.replace(/[\[\]]/g, '')}]` : '';
+                    md += `### ${idx + 1}. ${topic.title}${ts}\n`;
+                    if (topic.summary) {
+                        md += `${topic.summary}\n`;
+                    }
+                    if (Array.isArray(topic.details) && topic.details.length > 0) {
+                        topic.details.forEach(d => {
+                            md += `* ${d}\n`;
+                        });
+                    }
+                    md += `\n`;
+                });
+            } else {
+                const pointsStr = (rec.keyPoints || []).map(kp => {
+                    const ts = kp.timestamp ? ` [${kp.timestamp.replace(/[\[\]]/g, '')}]` : '';
+                    return `* **${kp.subtitle}**：${kp.content}${ts}`;
+                }).join('\n');
+                md += `**【影片重點整理】**\n${pointsStr}\n`;
+            }
 
             if (rec.mentions && rec.mentions.length > 0) {
                 const mentionsStr = rec.mentions.map(m => `* **${m.label}**：${m.items}`).join('\n');
@@ -1169,12 +1385,16 @@
         // ==========================================
         // 9. UI 狀態輔助函式
         // ==========================================
-        function setLoading(isLoading) {
+        function setLoading(isLoading, customTitle) {
             const btn = document.getElementById('analyzeBtn');
             const btnText = document.getElementById('analyzeBtnText');
             const loadingBox = document.getElementById('loadingBox');
+            const loadingTitle = document.getElementById('loadingTitle');
             btn.disabled = isLoading;
             btnText.textContent = isLoading ? '分析中...' : '開始分析整理';
+            if (customTitle && loadingTitle) {
+                loadingTitle.textContent = customTitle;
+            }
             if (isLoading) {
                 loadingBox.classList.remove('hidden');
             } else {
