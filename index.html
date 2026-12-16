@@ -55,8 +55,8 @@
                     </svg>
                 </button>
                 <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl shadow-sm transition-colors">
-                    <span id="apiStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                    <span>API 設定</span>
+                    <span id="apiStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" title="Gemini API 狀態"></span>
+                    <span>API / GitHub 設定</span>
                 </button>
             </div>
         </div>
@@ -104,9 +104,9 @@
                     </button>
                 </div>
 
-                <!-- 三段式分析深度切換 -->
+                <!-- 兩段式分析深度切換 -->
                 <div class="space-y-1.5">
-                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl border border-gray-200/70">
+                    <div class="grid grid-cols-2 gap-1.5 p-1 bg-gray-100 rounded-xl border border-gray-200/70">
                         <button type="button" id="modeDeepBtn" class="px-2 py-2 text-center rounded-lg transition-all bg-white text-red-700 shadow-sm ring-1 ring-red-200">
                             <div class="text-xs sm:text-sm font-bold">極致深研</div>
                             <div class="text-[11px] text-red-500 mt-0.5">逐字級筆記</div>
@@ -115,13 +115,9 @@
                             <div class="text-xs sm:text-sm font-semibold">完整詳解</div>
                             <div class="text-[11px] text-gray-400 mt-0.5">逐段截錄</div>
                         </button>
-                        <button type="button" id="modeConciseBtn" class="px-2 py-2 text-center rounded-lg transition-all text-gray-600 hover:text-gray-900">
-                            <div class="text-xs sm:text-sm font-semibold">精簡重點</div>
-                            <div class="text-[11px] text-gray-400 mt-0.5">快速瀏覽</div>
-                        </button>
                     </div>
                     <p id="modeHintText" class="text-xs text-gray-500 px-0.5">
-                        極致深研（32,768 tokens）：依時間軸逐字級拆解每個話題、細節、數據與 1～3 句講者原話金句。
+                        極致深研（32,768 tokens）：依時間軸逐字級拆解每個話題、細節、數據與 1～3 句講者原話金句。完成後可於卡片點擊「產生逐字稿」。
                     </p>
                 </div>
             </form>
@@ -131,7 +127,7 @@
                 <div class="w-5 h-5 border-2 border-yt-dark border-t-transparent rounded-full animate-spin shrink-0"></div>
                 <div class="text-sm min-w-0">
                     <p id="loadingTitle" class="font-semibold text-gray-900">正在透過 Gemini 分析影片內容...</p>
-                    <p class="text-xs text-gray-500 mt-0.5">長影片或極致深研模式約需 30～60 秒，請稍候。</p>
+                    <p id="loadingSubtitle" class="text-xs text-gray-500 mt-0.5">長影片、極致深研或逐字稿生成約需 30～90 秒，請稍候。</p>
                 </div>
             </div>
 
@@ -162,7 +158,7 @@
                     <input
                         type="text"
                         id="searchInput"
-                        placeholder="搜尋標題、頻道、標籤、重點、金句或延伸資訊..."
+                        placeholder="搜尋標題、頻道、標籤、重點、金句、逐字稿或延伸資訊..."
                         class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-200"
                     >
                 </div>
@@ -188,64 +184,204 @@
 
     <!-- 頁尾 -->
     <footer class="border-t border-gray-200 bg-white py-4 px-4 text-center text-xs text-gray-400">
-        所有 API Key 與影片整理紀錄皆儲存在瀏覽器本機（localStorage），不會上傳至第三方伺服器。
+        所有 API Key、GitHub Token 與影片整理紀錄皆儲存在瀏覽器本機（localStorage）；僅在執行分析或手動儲存時與 Gemini / GitHub API 通訊。
     </footer>
 
-    <!-- API 設定 Modal -->
+    <!-- API 與 GitHub 設定 Modal -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md overflow-hidden">
-            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-                <h2 class="text-base font-bold text-gray-900">Gemini API 設定</h2>
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+                <h2 class="text-base font-bold text-gray-900">API 與 GitHub 雲端儲存設定</h2>
                 <button id="closeSettingsXBtn" type="button" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg" aria-label="關閉">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div class="p-5 space-y-4">
-                <div>
-                    <label for="apiKeyInput" class="block text-sm font-semibold text-gray-700 mb-1.5">Gemini API Key</label>
-                    <div class="relative">
+
+            <div class="p-5 space-y-5 overflow-y-auto">
+                <!-- Gemini API 區塊 -->
+                <div class="space-y-3.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-yt-red"></span>
+                        <h3 class="text-sm font-bold text-gray-900">Gemini API 設定</h3>
+                    </div>
+
+                    <div>
+                        <label for="apiKeyInput" class="block text-sm font-semibold text-gray-700 mb-1.5">Gemini API Key</label>
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="apiKeyInput"
+                                placeholder="AIzaSy..."
+                                autocomplete="off"
+                                class="w-full pl-3.5 pr-11 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-yt-dark"
+                            >
+                            <button type="button" id="toggleApiKeyBtn" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-gray-600" aria-label="顯示或隱藏金鑰">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1.5">
+                            可於 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-yt-dark hover:underline font-medium">Google AI Studio</a> 免費取得金鑰。
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="modelSelect" class="block text-sm font-semibold text-gray-700 mb-1.5">分析模型</label>
+                        <select id="modelSelect" class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-yt-dark">
+                            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（預設・推薦）</option>
+                            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                            <option value="custom">自訂模型名稱...</option>
+                        </select>
+                    </div>
+
+                    <div id="customModelWrapper" class="hidden">
+                        <label for="customModelInput" class="block text-sm font-semibold text-gray-700 mb-1.5">自訂模型名稱</label>
                         <input
-                            type="password"
-                            id="apiKeyInput"
-                            placeholder="AIzaSy..."
-                            autocomplete="off"
-                            class="w-full pl-3.5 pr-11 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-yt-dark"
+                            type="text"
+                            id="customModelInput"
+                            placeholder="例如：gemini-3.5-flash-lite"
+                            class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-yt-dark"
                         >
-                        <button type="button" id="toggleApiKeyBtn" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-gray-600" aria-label="顯示或隱藏金鑰">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                            </svg>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- GitHub 雲端儲存區塊 -->
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                            <h3 class="text-sm font-bold text-gray-900">GitHub 雲端儲存設定（存 TXT 到 Git）</h3>
+                        </div>
+                        <button type="button" id="testGithubBtn" class="px-2.5 py-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors">
+                            測試連線
                         </button>
                     </div>
-                    <p class="text-xs text-gray-500 mt-1.5">
-                        可於 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-yt-dark hover:underline font-medium">Google AI Studio</a> 免費取得金鑰。
+
+                    <div>
+                        <label for="ghTokenInput" class="block text-sm font-semibold text-gray-700 mb-1.5">GitHub Personal Access Token</label>
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="ghTokenInput"
+                                placeholder="github_pat_... 或 ghp_..."
+                                autocomplete="off"
+                                class="w-full pl-3.5 pr-11 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                            >
+                            <button type="button" id="toggleGhTokenBtn" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-gray-600" aria-label="顯示或隱藏 GitHub Token">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1.5">
+                            建議至 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium">GitHub Fine-grained Tokens</a> 建立僅限單一 Repo 的金鑰，權限開啟 <code class="px-1 py-0.5 bg-gray-100 rounded text-[11px]">Contents: Read and write</code>。
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="sm:col-span-2">
+                            <label for="ghRepoInput" class="block text-sm font-semibold text-gray-700 mb-1.5">目標 Repository</label>
+                            <input
+                                type="text"
+                                id="ghRepoInput"
+                                placeholder="例如：mstarcomp/yt-notes"
+                                class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                            >
+                        </div>
+                        <div>
+                            <label for="ghBranchInput" class="block text-sm font-semibold text-gray-700 mb-1.5">分支</label>
+                            <input
+                                type="text"
+                                id="ghBranchInput"
+                                placeholder="main"
+                                class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ghDirInput" class="block text-sm font-semibold text-gray-700 mb-1.5">儲存資料夾路徑</label>
+                        <input
+                            type="text"
+                            id="ghDirInput"
+                            placeholder="notes"
+                            class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        >
+                    </div>
+
+                    <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="ghByCategoryCheckbox" class="mt-0.5 w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" checked>
+                        <span class="text-xs text-gray-600 leading-relaxed">
+                            依影片分類自動建立子資料夾（例如 <code class="px-1 py-0.5 bg-gray-100 rounded">notes/財經投資/影片標題.txt</code>）
+                        </span>
+                    </label>
+
+                    <div id="ghTestResult" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+
+                    <p class="text-[11px] text-gray-400 leading-relaxed">
+                        提醒：若目標 Repository 為 Public，上傳的 TXT 檔案會是公開可見的；若想保密筆記，建議另外建立一個 Private Repository 來存放。
                     </p>
                 </div>
-
-                <div>
-                    <label for="modelSelect" class="block text-sm font-semibold text-gray-700 mb-1.5">分析模型</label>
-                    <select id="modelSelect" class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-yt-dark">
-                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（預設・推薦）</option>
-                        <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-                        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                        <option value="custom">自訂模型名稱...</option>
-                    </select>
-                </div>
-
-                <div id="customModelWrapper" class="hidden">
-                    <label for="customModelInput" class="block text-sm font-semibold text-gray-700 mb-1.5">自訂模型名稱</label>
-                    <input
-                        type="text"
-                        id="customModelInput"
-                        placeholder="例如：gemini-3.5-flash-lite"
-                        class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-yt-dark"
-                    >
-                </div>
             </div>
-            <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
+
+            <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2 shrink-0">
                 <button id="cancelSettingsBtn" type="button" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-xl">取消</button>
                 <button id="saveSettingsBtn" type="button" class="px-5 py-2 text-sm font-semibold text-white bg-yt-dark hover:bg-yt-red rounded-xl shadow-sm transition-colors">儲存設定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享 / 儲存 TXT 選擇 Modal -->
+    <div id="shareTxtModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-gray-900">分享 / 儲存 TXT</h3>
+                    <p id="shareModalSubtitle" class="text-xs text-gray-500 truncate mt-0.5"></p>
+                </div>
+                <button id="closeShareModalXBtn" type="button" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg shrink-0" aria-label="關閉">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-4 space-y-2.5">
+                <button id="shareLocalTxtBtn" type="button" class="w-full text-left p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-colors flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold text-emerald-900">下載 / 系統分享 TXT</div>
+                        <div class="text-xs text-emerald-700 mt-0.5">匯出 Notepad++ 相容 TXT 檔案或透過手機系統分享</div>
+                    </div>
+                </button>
+
+                <button id="shareGithubTxtBtn" type="button" class="w-full text-left p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-50 transition-colors flex items-start gap-3 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <span class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <div id="shareGithubBtnTitle" class="text-sm font-bold text-indigo-900">儲存至 GitHub（Git 空間）</div>
+                        <div id="shareGithubBtnDesc" class="text-xs text-indigo-700 mt-0.5 break-all"></div>
+                    </div>
+                </button>
+
+                <div id="shareExistingGithubWrap" class="hidden pt-1 text-center">
+                    <a id="shareExistingGithubLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
+                        開啟已儲存的 GitHub TXT 檔案 ↗
+                    </a>
+                </div>
+            </div>
+            <div class="px-4 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-end">
+                <button id="cancelShareModalBtn" type="button" class="px-4 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-xl">取消</button>
             </div>
         </div>
     </div>
@@ -255,7 +391,7 @@
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden">
             <div class="p-5">
                 <h3 class="text-base font-bold text-gray-900">確定要刪除這筆紀錄嗎？</h3>
-                <p class="text-sm text-gray-500 mt-1">刪除後無法復原，建議先點擊上方按鈕匯出備份。</p>
+                <p class="text-sm text-gray-500 mt-1">刪除後無法復原（已上傳至 GitHub 的檔案不受影響），建議先匯出備份。</p>
             </div>
             <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
                 <button id="cancelDeleteBtn" type="button" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-xl">取消</button>
@@ -283,6 +419,13 @@
             const KEY_MODEL = 'yt_summarizer_model';
             const KEY_CUSTOM_MODEL = 'yt_summarizer_custom_model';
             const KEY_RECORDS = 'yt_summarizer_records';
+
+            // GitHub 設定鍵名
+            const KEY_GH_TOKEN = 'yt_summarizer_gh_token';
+            const KEY_GH_REPO = 'yt_summarizer_gh_repo';
+            const KEY_GH_BRANCH = 'yt_summarizer_gh_branch';
+            const KEY_GH_DIR = 'yt_summarizer_gh_dir';
+            const KEY_GH_BY_CAT = 'yt_summarizer_gh_by_category';
 
             // 相容舊版儲存鍵名
             const LEGACY_KEY_API = 'yt_summarizer_gemini_api_key';
@@ -316,17 +459,12 @@
                 deep: {
                     label: '極致深研',
                     maxOutputTokens: 32768,
-                    hint: '極致深研（32,768 tokens）：依時間軸逐字級拆解每個話題、細節、數據與 1～3 句講者原話金句。'
+                    hint: '極致深研（32,768 tokens）：依時間軸逐字級拆解每個話題、細節、數據與 1～3 句講者原話金句。完成後可於卡片點擊「產生逐字稿」。'
                 },
                 detailed: {
                     label: '完整詳解',
                     maxOutputTokens: 16384,
-                    hint: '完整詳解（16,384 tokens）：依時間軸逐段截錄各話題的核心說明與重點清單。'
-                },
-                concise: {
-                    label: '精簡重點',
-                    maxOutputTokens: 4096,
-                    hint: '精簡重點（4,096 tokens）：快速提煉影片核心結論與關鍵要點。'
+                    hint: '完整詳解（16,384 tokens）：依時間軸逐段截錄各話題的核心說明與重點清單。完成後可於卡片點擊「產生逐字稿」。'
                 }
             };
 
@@ -335,7 +473,11 @@
             let activeCategory = '全部';
             let analysisMode = 'deep';
             let expandedIds = new Set();
+            let expandedTranscriptIds = new Set();
+            let transcriptLoadingIds = new Set();
+            let githubUploadingIds = new Set();
             let pendingDeleteId = null;
+            let pendingShareId = null;
             let toastTimer = null;
 
             // ==========================================
@@ -387,8 +529,40 @@
                 return selected;
             }
 
+            function normalizeRepoInput(raw) {
+                if (!raw) return '';
+                let s = String(raw).trim();
+                s = s.replace(/^https?:\/\/github\.com\//i, '');
+                s = s.replace(/\.git$/i, '');
+                s = s.replace(/^\/+|\/+$/g, '');
+                const parts = s.split('/').filter(Boolean);
+                if (parts.length >= 2) {
+                    return parts[0] + '/' + parts[1];
+                }
+                return s;
+            }
+
+            function normalizeDirPath(raw) {
+                if (!raw) return '';
+                return String(raw)
+                    .trim()
+                    .replace(/\\/g, '/')
+                    .replace(/^\/+|\/+$/g, '');
+            }
+
+            function getGithubConfig() {
+                const byCatRaw = safeGet(KEY_GH_BY_CAT);
+                return {
+                    token: (safeGet(KEY_GH_TOKEN) || '').trim(),
+                    repo: normalizeRepoInput(safeGet(KEY_GH_REPO) || ''),
+                    branch: (safeGet(KEY_GH_BRANCH) || 'main').trim() || 'main',
+                    dir: normalizeDirPath(safeGet(KEY_GH_DIR) !== null ? safeGet(KEY_GH_DIR) : 'notes'),
+                    byCategory: byCatRaw === null ? true : byCatRaw === '1'
+                };
+            }
+
             // ==========================================
-            // 3. API 設定 Modal（最優先獨立綁定，永不失效）
+            // 3. API 與 GitHub 設定 Modal（最優先獨立綁定）
             // ==========================================
             function updateApiStatusDot() {
                 const dot = document.getElementById('apiStatusDot');
@@ -411,11 +585,33 @@
                 }
             }
 
+            function showGithubTestResult(type, text) {
+                const el = document.getElementById('ghTestResult');
+                if (!el) return;
+                el.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-700', 'bg-gray-50', 'border-gray-200', 'text-gray-600');
+                if (type === 'success') {
+                    el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                } else if (type === 'error') {
+                    el.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+                } else {
+                    el.classList.add('bg-gray-50', 'border-gray-200', 'text-gray-600');
+                }
+                el.textContent = text;
+            }
+
             function openSettingsModal() {
                 const modal = document.getElementById('settingsModal');
                 const keyInput = document.getElementById('apiKeyInput');
                 const modelSelect = document.getElementById('modelSelect');
                 const customInput = document.getElementById('customModelInput');
+
+                const ghTokenInput = document.getElementById('ghTokenInput');
+                const ghRepoInput = document.getElementById('ghRepoInput');
+                const ghBranchInput = document.getElementById('ghBranchInput');
+                const ghDirInput = document.getElementById('ghDirInput');
+                const ghByCatCheck = document.getElementById('ghByCategoryCheckbox');
+                const ghTestResult = document.getElementById('ghTestResult');
+
                 if (!modal) return;
 
                 if (keyInput) {
@@ -435,6 +631,18 @@
                     customInput.value = safeGet(KEY_CUSTOM_MODEL) || '';
                 }
                 toggleCustomModelField();
+
+                const ghCfg = getGithubConfig();
+                if (ghTokenInput) {
+                    ghTokenInput.value = ghCfg.token;
+                    ghTokenInput.type = 'password';
+                }
+                if (ghRepoInput) ghRepoInput.value = ghCfg.repo;
+                if (ghBranchInput) ghBranchInput.value = ghCfg.branch;
+                if (ghDirInput) ghDirInput.value = ghCfg.dir;
+                if (ghByCatCheck) ghByCatCheck.checked = ghCfg.byCategory;
+                if (ghTestResult) ghTestResult.classList.add('hidden');
+
                 modal.classList.remove('hidden');
             }
 
@@ -448,6 +656,12 @@
                 const modelSelect = document.getElementById('modelSelect');
                 const customInput = document.getElementById('customModelInput');
 
+                const ghTokenInput = document.getElementById('ghTokenInput');
+                const ghRepoInput = document.getElementById('ghRepoInput');
+                const ghBranchInput = document.getElementById('ghBranchInput');
+                const ghDirInput = document.getElementById('ghDirInput');
+                const ghByCatCheck = document.getElementById('ghByCategoryCheckbox');
+
                 const apiKey = keyInput ? keyInput.value.trim() : '';
                 const modelVal = modelSelect ? modelSelect.value : DEFAULT_MODEL;
                 const customVal = customInput ? customInput.value.trim() : '';
@@ -458,9 +672,59 @@
                     safeSet(KEY_CUSTOM_MODEL, customVal);
                 }
 
+                const ghToken = ghTokenInput ? ghTokenInput.value.trim() : '';
+                const ghRepo = ghRepoInput ? normalizeRepoInput(ghRepoInput.value) : '';
+                const ghBranch = ghBranchInput ? (ghBranchInput.value.trim() || 'main') : 'main';
+                const ghDir = ghDirInput ? normalizeDirPath(ghDirInput.value) : 'notes';
+                const ghByCat = ghByCatCheck ? ghByCatCheck.checked : true;
+
+                safeSet(KEY_GH_TOKEN, ghToken);
+                safeSet(KEY_GH_REPO, ghRepo);
+                safeSet(KEY_GH_BRANCH, ghBranch);
+                safeSet(KEY_GH_DIR, ghDir);
+                safeSet(KEY_GH_BY_CAT, ghByCat ? '1' : '0');
+
                 updateApiStatusDot();
                 closeSettingsModal();
-                showToast(apiKey ? 'API 設定已儲存' : '已清除 API Key');
+                showToast('設定已儲存');
+            }
+
+            async function testGithubConnection() {
+                const ghTokenInput = document.getElementById('ghTokenInput');
+                const ghRepoInput = document.getElementById('ghRepoInput');
+                const token = ghTokenInput ? ghTokenInput.value.trim() : '';
+                const repo = ghRepoInput ? normalizeRepoInput(ghRepoInput.value) : '';
+
+                if (!token || !repo || repo.indexOf('/') === -1) {
+                    showGithubTestResult('error', '請先填寫 GitHub Token 與正確的 Repository（格式：擁有者/專案名稱）。');
+                    return;
+                }
+
+                showGithubTestResult('info', '正在測試 GitHub 連線...');
+                try {
+                    const res = await fetch('https://api.github.com/repos/' + repo, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Accept': 'application/vnd.github+json',
+                            'X-GitHub-Api-Version': '2022-11-28'
+                        }
+                    });
+                    const data = await res.json().catch(function () { return {}; });
+                    if (!res.ok) {
+                        const msg = data && data.message ? data.message : ('HTTP ' + res.status);
+                        showGithubTestResult('error', '連線失敗：' + msg + '（請檢查 Token 權限與 Repo 名稱）');
+                        return;
+                    }
+                    const visibility = data.private ? 'Private（私人）' : 'Public（公開）';
+                    const canPush = data.permissions && data.permissions.push;
+                    const permHint = canPush === false
+                        ? '，但 Token 缺少寫入權限（請開啟 Contents: Read and write）'
+                        : '，可正常讀寫檔案';
+                    showGithubTestResult('success', '連線成功！目標：' + data.full_name + '（' + visibility + '，預設分支 ' + (data.default_branch || 'main') + permHint + '）');
+                } catch (err) {
+                    showGithubTestResult('error', '連線發生錯誤：' + (err && err.message ? err.message : '網路異常'));
+                }
             }
 
             function bindSettingsEventsFirst() {
@@ -469,6 +733,8 @@
                 const cancelBtn = document.getElementById('cancelSettingsBtn');
                 const saveBtn = document.getElementById('saveSettingsBtn');
                 const toggleBtn = document.getElementById('toggleApiKeyBtn');
+                const toggleGhBtn = document.getElementById('toggleGhTokenBtn');
+                const testGhBtn = document.getElementById('testGithubBtn');
                 const modelSelect = document.getElementById('modelSelect');
                 const modal = document.getElementById('settingsModal');
 
@@ -477,12 +743,18 @@
                 if (cancelBtn) cancelBtn.addEventListener('click', closeSettingsModal);
                 if (saveBtn) saveBtn.addEventListener('click', saveSettings);
                 if (modelSelect) modelSelect.addEventListener('change', toggleCustomModelField);
+                if (testGhBtn) testGhBtn.addEventListener('click', testGithubConnection);
+
                 if (toggleBtn) {
                     toggleBtn.addEventListener('click', function () {
                         const input = document.getElementById('apiKeyInput');
-                        if (input) {
-                            input.type = input.type === 'password' ? 'text' : 'password';
-                        }
+                        if (input) input.type = input.type === 'password' ? 'text' : 'password';
+                    });
+                }
+                if (toggleGhBtn) {
+                    toggleGhBtn.addEventListener('click', function () {
+                        const input = document.getElementById('ghTokenInput');
+                        if (input) input.type = input.type === 'password' ? 'text' : 'password';
                     });
                 }
                 if (modal) {
@@ -513,6 +785,12 @@
                 return '其他';
             }
 
+            function getModeLabel(mode) {
+                if (DEPTH_CONFIG[mode]) return DEPTH_CONFIG[mode].label;
+                if (mode === 'concise') return '精簡重點（舊版）';
+                return '完整詳解';
+            }
+
             function showToast(msg) {
                 const toast = document.getElementById('toast');
                 const text = document.getElementById('toastText');
@@ -522,7 +800,7 @@
                 if (toastTimer) clearTimeout(toastTimer);
                 toastTimer = setTimeout(function () {
                     toast.classList.add('hidden');
-                }, 2600);
+                }, 3000);
             }
 
             function showError(title, message) {
@@ -539,19 +817,23 @@
                 if (box) box.classList.add('hidden');
             }
 
-            function setLoading(isLoading, titleText) {
+            function setLoading(isLoading, titleText, subtitleText) {
                 const box = document.getElementById('loadingBox');
                 const title = document.getElementById('loadingTitle');
+                const sub = document.getElementById('loadingSubtitle');
                 const btn = document.getElementById('analyzeBtn');
                 const btnText = document.getElementById('analyzeBtnText');
 
                 if (title && titleText) title.textContent = titleText;
+                if (sub && subtitleText) sub.textContent = subtitleText;
+                else if (sub && isLoading) sub.textContent = '長影片、極致深研或逐字稿生成約需 30～90 秒，請稍候。';
+
                 if (box) {
                     if (isLoading) box.classList.remove('hidden');
                     else box.classList.add('hidden');
                 }
                 if (btn) btn.disabled = isLoading;
-                if (btnText) btnText.textContent = isLoading ? '分析中...' : '開始分析整理';
+                if (btnText) btnText.textContent = isLoading ? '處理中...' : '開始分析整理';
             }
 
             function extractVideoId(urlStr) {
@@ -583,6 +865,16 @@
             }
 
             function copyToClipboard(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(text).catch(function () {
+                        fallbackCopyToClipboard(text);
+                    });
+                    return;
+                }
+                fallbackCopyToClipboard(text);
+            }
+
+            function fallbackCopyToClipboard(text) {
                 const ta = document.createElement('textarea');
                 ta.value = text;
                 ta.setAttribute('readonly', '');
@@ -611,6 +903,23 @@
                 setTimeout(function () {
                     URL.revokeObjectURL(url);
                 }, 1000);
+            }
+
+            function utf8ToBase64(str) {
+                const bytes = new TextEncoder().encode(str);
+                let binary = '';
+                const chunkSize = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunkSize) {
+                    const chunk = bytes.subarray(i, i + chunkSize);
+                    binary += String.fromCharCode.apply(null, chunk);
+                }
+                return btoa(binary);
+            }
+
+            function encodeGithubPath(pathStr) {
+                return pathStr.split('/').map(function (seg) {
+                    return encodeURIComponent(seg);
+                }).join('/');
             }
 
             // ==========================================
@@ -646,7 +955,10 @@
 
             function saveRecordsSafe() {
                 try {
-                    safeSet(KEY_RECORDS, JSON.stringify(records));
+                    const ok = safeSet(KEY_RECORDS, JSON.stringify(records));
+                    if (!ok) {
+                        showToast('瀏覽器本機儲存空間接近上限，建議先備份 JSON 或存至 GitHub');
+                    }
                 } catch (e) {
                     // ignore storage quota errors
                 }
@@ -684,18 +996,38 @@
                 return [];
             }
 
+            function getRecordTranscript(rec) {
+                if (!rec || !rec.transcript) return [];
+                if (Array.isArray(rec.transcript)) {
+                    return rec.transcript.filter(function (seg) {
+                        return seg && (seg.text || typeof seg === 'string');
+                    }).map(function (seg) {
+                        if (typeof seg === 'string') {
+                            return { timestamp: '', speaker: '', text: seg };
+                        }
+                        return {
+                            timestamp: seg.timestamp || '',
+                            speaker: seg.speaker || '',
+                            text: seg.text || ''
+                        };
+                    });
+                }
+                if (typeof rec.transcript === 'string' && rec.transcript.trim()) {
+                    return [{ timestamp: '', speaker: '', text: rec.transcript.trim() }];
+                }
+                return [];
+            }
+
             // ==========================================
-            // 6. Gemini API 呼叫與解析
+            // 6. Gemini API 呼叫與解析（筆記＋逐字稿）
             // ==========================================
             function buildPrompt(mode) {
                 const catList = CATEGORIES.join('、');
                 let depthRule = '';
                 if (mode === 'deep') {
                     depthRule = '【極致深研模式】請依時間軸從頭到尾拆解影片中的每一個話題（長影片請盡量拆出 8～15 個以上完整話題），每個話題必須包含：詳細脈絡說明（summary）、3～6 條以上具體細節/數據/案例（details 陣列），以及 1～3 句講者原話或金句（quotes 陣列）。內容越完整詳盡越好，不可過度濃縮。';
-                } else if (mode === 'detailed') {
-                    depthRule = '【完整詳解模式】請依時間軸拆解影片中的主要話題，每個話題提供核心說明（summary）與 2～4 條具體重點（details 陣列），quotes 可留空陣列或放最具代表性的一句。';
                 } else {
-                    depthRule = '【精簡重點模式】請提煉 3～5 個最核心的話題重點，每個話題簡潔扼要（summary 1～2 句、details 1～2 條），quotes 留空陣列。';
+                    depthRule = '【完整詳解模式】請依時間軸拆解影片中的主要話題，每個話題提供核心說明（summary）與 2～4 條具體重點（details 陣列），quotes 可留空陣列或放最具代表性的一句。';
                 }
 
                 return [
@@ -723,15 +1055,34 @@
                 ].join('\n');
             }
 
-            async function callGeminiAPI(videoId, mode) {
+            function buildTranscriptPrompt() {
+                return [
+                    '你是一位專業的繁體中文影音聽打員。請仔細聆聽這支 YouTube 影片從頭到尾的所有語音內容，忠實還原為完整的「繁體中文逐字稿」。',
+                    '規則如下：',
+                    '1. 請逐句忠實還原講者說的話並加上適當標點符號，切勿改寫成摘要或跳過段落；若影片為外語，請忠實直譯為自然流暢的繁體中文（專有名詞可保留原文）。',
+                    '2. 依時間軸每 20～60 秒或換人／換段時切分一個物件，標註準確的開始時間戳記（MM:SS 或 HH:MM:SS）。',
+                    '3. 若影片有多位說話者且能辨識，請在 speaker 填入名稱或角色（例如 主持人、來賓）；若只有單一講者，speaker 留空字串 "" 即可。',
+                    '4. 嚴格只輸出合法 JSON（不要加任何 Markdown 標記或額外說明文字），格式如下：',
+                    '{',
+                    '  "segments": [',
+                    '    {',
+                    '      "timestamp": "00:00",',
+                    '      "speaker": "",',
+                    '      "text": "完整逐字內容..."',
+                    '    }',
+                    '  ]',
+                    '}'
+                ].join('\n');
+            }
+
+            async function requestGeminiRawText(videoId, promptText, maxOutputTokens) {
                 const apiKey = getApiKey();
                 if (!apiKey) {
                     openSettingsModal();
-                    throw new Error('請先點擊右上角「API 設定」輸入您的 Gemini API Key。');
+                    throw new Error('請先點擊右上角「API / GitHub 設定」輸入您的 Gemini API Key。');
                 }
 
                 const model = getEffectiveModel();
-                const cfg = DEPTH_CONFIG[mode] || DEPTH_CONFIG.deep;
                 const normalizedUrl = 'https://www.youtube.com/watch?v=' + videoId;
                 const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
                     encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
@@ -741,13 +1092,13 @@
                         {
                             parts: [
                                 { fileData: { fileUri: normalizedUrl } },
-                                { text: buildPrompt(mode) }
+                                { text: promptText }
                             ]
                         }
                     ],
                     generationConfig: {
                         responseMimeType: 'application/json',
-                        maxOutputTokens: cfg.maxOutputTokens,
+                        maxOutputTokens: maxOutputTokens,
                         temperature: 0.2
                     }
                 };
@@ -775,11 +1126,52 @@
                     throw new Error('模型未回傳有效內容，請確認影片為公開狀態或稍後再試。');
                 }
 
-                const cleaned = rawText
+                const finishReason = candidate && candidate.finishReason ? candidate.finishReason : '';
+                return { rawText: rawText, finishReason: finishReason, normalizedUrl: normalizedUrl };
+            }
+
+            function cleanJsonText(rawText) {
+                return String(rawText || '')
                     .replace(/^```json\s*/i, '')
                     .replace(/^```\s*/i, '')
                     .replace(/\s*```$/i, '')
                     .trim();
+            }
+
+            function parseTranscriptSegments(cleanedText) {
+                try {
+                    const parsed = JSON.parse(cleanedText);
+                    const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.segments) ? parsed.segments : []);
+                    if (arr.length > 0) {
+                        return { segments: arr, truncated: false };
+                    }
+                } catch (e) {
+                    // 若因超長影片觸發 token 上限導致 JSON 截斷，嘗試挽救已完整輸出的段落
+                    const salvaged = [];
+                    const segRegex = /\{\s*"timestamp"\s*:\s*"((?:\\.|[^"\\])*)"\s*,\s*(?:"speaker"\s*:\s*"((?:\\.|[^"\\])*)"\s*,\s*)?"text"\s*:\s*"((?:\\.|[^"\\])*)"\s*\}/g;
+                    let match;
+                    while ((match = segRegex.exec(cleanedText)) !== null) {
+                        try {
+                            salvaged.push({
+                                timestamp: JSON.parse('"' + match[1] + '"'),
+                                speaker: match[2] ? JSON.parse('"' + match[2] + '"') : '',
+                                text: JSON.parse('"' + match[3] + '"')
+                            });
+                        } catch (innerErr) {
+                            // skip malformed match
+                        }
+                    }
+                    if (salvaged.length > 0) {
+                        return { segments: salvaged, truncated: true };
+                    }
+                }
+                throw new Error('逐字稿 JSON 解析失敗，請再試一次或切換較高容量的模型（如 gemini-3.5-flash）。');
+            }
+
+            async function callGeminiAPI(videoId, mode) {
+                const cfg = DEPTH_CONFIG[mode] || DEPTH_CONFIG.deep;
+                const res = await requestGeminiRawText(videoId, buildPrompt(mode), cfg.maxOutputTokens);
+                const cleaned = cleanJsonText(res.rawText);
 
                 let parsed;
                 try {
@@ -790,7 +1182,7 @@
 
                 return {
                     videoId: videoId,
-                    url: normalizedUrl,
+                    url: res.normalizedUrl,
                     title: parsed.title || '未命名影片',
                     channel: parsed.channel || '',
                     category: normalizeCategory(parsed.category),
@@ -803,12 +1195,55 @@
                 };
             }
 
+            async function callGeminiTranscriptAPI(videoId) {
+                let res;
+                try {
+                    res = await requestGeminiRawText(videoId, buildTranscriptPrompt(), 65536);
+                } catch (err) {
+                    // 若部分自訂模型不支援 65536 output tokens，自動降級為 32768 重試一次
+                    const msg = err && err.message ? err.message : '';
+                    if (/maxOutputTokens|max_output_tokens|token/i.test(msg)) {
+                        res = await requestGeminiRawText(videoId, buildTranscriptPrompt(), 32768);
+                    } else {
+                        throw err;
+                    }
+                }
+
+                const cleaned = cleanJsonText(res.rawText);
+                const parsed = parseTranscriptSegments(cleaned);
+                const normalized = parsed.segments.map(function (seg) {
+                    return {
+                        timestamp: seg && seg.timestamp ? String(seg.timestamp).trim() : '',
+                        speaker: seg && seg.speaker ? String(seg.speaker).trim() : '',
+                        text: seg && seg.text ? String(seg.text).trim() : ''
+                    };
+                }).filter(function (seg) { return seg.text !== ''; });
+
+                if (normalized.length === 0) {
+                    throw new Error('模型未產出逐字稿內容，請確認影片含有人聲並再試一次。');
+                }
+
+                return {
+                    segments: normalized,
+                    truncated: parsed.truncated || res.finishReason === 'MAX_TOKENS'
+                };
+            }
+
             // ==========================================
-            // 7. 匯出 Markdown / TXT (Notepad++ 相容) / JSON
+            // 7. 匯出 Markdown / TXT (Notepad++ 相容) / JSON / GitHub
             // ==========================================
+            function transcriptToPlainLines(transcript) {
+                return transcript.map(function (seg) {
+                    const ts = seg.timestamp ? '[' + seg.timestamp + '] ' : '';
+                    const spk = seg.speaker ? seg.speaker + '：' : '';
+                    return ts + spk + seg.text;
+                });
+            }
+
             function recordToMarkdown(rec) {
                 const topics = getRecordTopics(rec);
                 const ext = getRecordExtended(rec);
+                const transcript = getRecordTranscript(rec);
                 const tags = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
                     return '#' + String(t).replace(/^#/, '');
                 }).join(' ');
@@ -851,6 +1286,17 @@
                         lines.push('- ' + item);
                     });
                 }
+
+                if (transcript.length > 0) {
+                    lines.push('');
+                    lines.push('## 影片逐字稿');
+                    transcript.forEach(function (seg) {
+                        const ts = seg.timestamp ? '**[' + seg.timestamp + ']** ' : '';
+                        const spk = seg.speaker ? seg.speaker + '：' : '';
+                        lines.push('- ' + ts + spk + seg.text);
+                    });
+                }
+
                 return lines.join('\n');
             }
 
@@ -858,10 +1304,11 @@
                 const sep = '========================================';
                 const topics = getRecordTopics(rec);
                 const ext = getRecordExtended(rec);
+                const transcript = getRecordTranscript(rec);
                 const tags = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
                     return '#' + String(t).replace(/^#/, '');
                 }).join(' ');
-                const modeLabel = (DEPTH_CONFIG[rec.mode] && DEPTH_CONFIG[rec.mode].label) || '完整整理';
+                const modeLabel = getModeLabel(rec.mode);
 
                 const lines = [
                     sep,
@@ -871,7 +1318,7 @@
                 lines.push('影片分類：' + normalizeCategory(rec.category));
                 if (tags) lines.push('關鍵標籤：' + tags);
                 lines.push('影片連結：' + (rec.url || ('https://www.youtube.com/watch?v=' + rec.videoId)));
-                lines.push('分析模式：' + modeLabel);
+                lines.push('分析模式：' + modeLabel + (transcript.length > 0 ? '（含逐字稿）' : ''));
                 lines.push(sep);
                 lines.push('');
                 lines.push('【一句話總結】');
@@ -901,6 +1348,16 @@
                     lines.push('【延伸資訊／提及項目】');
                     ext.forEach(function (item) {
                         lines.push('- ' + item);
+                    });
+                    lines.push('');
+                }
+
+                if (transcript.length > 0) {
+                    lines.push(sep);
+                    lines.push('【影片逐字稿】');
+                    lines.push('');
+                    transcriptToPlainLines(transcript).forEach(function (line) {
+                        lines.push(line);
                     });
                     lines.push('');
                 }
@@ -944,6 +1401,150 @@
                 showToast('已下載 TXT 檔案（Notepad++ 相容）');
             }
 
+            function buildGithubTargetPath(rec, cfg) {
+                const cat = normalizeCategory(rec.category);
+                const filename = sanitizeFilename(rec.title);
+                const pathParts = [];
+                if (cfg.dir) pathParts.push(cfg.dir);
+                if (cfg.byCategory) pathParts.push(cat);
+                pathParts.push(filename);
+                return pathParts.join('/');
+            }
+
+            function openShareTxtModal(id) {
+                const rec = records.find(function (r) { return r.id === id; });
+                const modal = document.getElementById('shareTxtModal');
+                if (!rec || !modal) return;
+
+                pendingShareId = id;
+                const subEl = document.getElementById('shareModalSubtitle');
+                const ghTitleEl = document.getElementById('shareGithubBtnTitle');
+                const ghDescEl = document.getElementById('shareGithubBtnDesc');
+                const ghWrapEl = document.getElementById('shareExistingGithubWrap');
+                const ghLinkEl = document.getElementById('shareExistingGithubLink');
+
+                const hasTranscript = getRecordTranscript(rec).length > 0;
+                const filename = sanitizeFilename(rec.title);
+                if (subEl) {
+                    subEl.textContent = filename + (hasTranscript ? '（含逐字稿）' : '（不含逐字稿）');
+                }
+
+                const cfg = getGithubConfig();
+                if (ghTitleEl) {
+                    ghTitleEl.textContent = rec.githubUrl ? '更新至 GitHub（Git 空間）' : '儲存至 GitHub（Git 空間）';
+                }
+                if (ghDescEl) {
+                    if (cfg.token && cfg.repo && cfg.repo.indexOf('/') !== -1) {
+                        const targetPath = buildGithubTargetPath(rec, cfg);
+                        ghDescEl.textContent = cfg.repo + ' (' + cfg.branch + ') → ' + targetPath;
+                    } else {
+                        ghDescEl.textContent = '尚未設定 GitHub，點擊後將開啟設定視窗';
+                    }
+                }
+
+                if (ghWrapEl && ghLinkEl) {
+                    if (rec.githubUrl) {
+                        ghLinkEl.href = rec.githubUrl;
+                        ghWrapEl.classList.remove('hidden');
+                    } else {
+                        ghWrapEl.classList.add('hidden');
+                    }
+                }
+
+                modal.classList.remove('hidden');
+            }
+
+            function closeShareTxtModal() {
+                pendingShareId = null;
+                const modal = document.getElementById('shareTxtModal');
+                if (modal) modal.classList.add('hidden');
+            }
+
+            async function saveRecordToGithub(id) {
+                const idx = records.findIndex(function (r) { return r.id === id; });
+                if (idx === -1) return;
+                if (githubUploadingIds.has(id)) return;
+
+                const cfg = getGithubConfig();
+                if (!cfg.token || !cfg.repo || cfg.repo.indexOf('/') === -1) {
+                    openSettingsModal();
+                    showToast('請先填寫 GitHub Token 與目標 Repository');
+                    return;
+                }
+
+                const rec = records[idx];
+                const filename = sanitizeFilename(rec.title);
+                const filePath = buildGithubTargetPath(rec, cfg);
+                const encodedPath = encodeGithubPath(filePath);
+                const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + encodedPath;
+
+                const headers = {
+                    'Authorization': 'Bearer ' + cfg.token,
+                    'Accept': 'application/vnd.github+json',
+                    'X-GitHub-Api-Version': '2022-11-28'
+                };
+
+                hideError();
+                githubUploadingIds.add(id);
+                renderRecords();
+
+                try {
+                    // 1. 先檢查檔案是否已存在以取得 sha（支援同名覆寫更新）
+                    let existingSha = null;
+                    const getRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch), {
+                        method: 'GET',
+                        headers: headers
+                    });
+                    if (getRes.ok) {
+                        const existingData = await getRes.json().catch(function () { return {}; });
+                        if (existingData && existingData.sha) {
+                            existingSha = existingData.sha;
+                        }
+                    } else if (getRes.status !== 404) {
+                        const errData = await getRes.json().catch(function () { return {}; });
+                        const msg = errData && errData.message ? errData.message : ('HTTP ' + getRes.status);
+                        throw new Error('讀取 GitHub 檔案狀態失敗：' + msg);
+                    }
+
+                    // 2. 上傳或更新 TXT 內容
+                    const txtContent = recordToPlainText(rec);
+                    const body = {
+                        message: (existingSha ? 'Update YT note: ' : 'Add YT note: ') + (rec.title || filename),
+                        content: utf8ToBase64(txtContent),
+                        branch: cfg.branch
+                    };
+                    if (existingSha) body.sha = existingSha;
+
+                    const putRes = await fetch(apiUrl, {
+                        method: 'PUT',
+                        headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+                        body: JSON.stringify(body)
+                    });
+                    const putData = await putRes.json().catch(function () { return {}; });
+                    if (!putRes.ok) {
+                        const msg = putData && putData.message ? putData.message : ('HTTP ' + putRes.status);
+                        throw new Error('儲存至 GitHub 失敗：' + msg + '（請確認分支名稱與 Token 的 Contents 寫入權限）');
+                    }
+
+                    const htmlUrl = (putData && putData.content && putData.content.html_url)
+                        ? putData.content.html_url
+                        : ('https://github.com/' + cfg.repo + '/blob/' + encodeURIComponent(cfg.branch) + '/' + encodedPath);
+
+                    records[idx] = Object.assign({}, rec, {
+                        githubUrl: htmlUrl,
+                        githubPath: filePath,
+                        githubSyncedAt: Date.now()
+                    });
+                    saveRecordsSafe();
+                    showToast((existingSha ? '已更新 GitHub 檔案：' : '已儲存至 GitHub：') + filePath);
+                } catch (err) {
+                    showError('儲存至 GitHub 失敗', err && err.message ? err.message : '未知錯誤');
+                } finally {
+                    githubUploadingIds.delete(id);
+                    renderRecords();
+                }
+            }
+
             function exportAllBackup() {
                 if (records.length === 0) {
                     showToast('目前沒有可匯出的紀錄');
@@ -962,18 +1563,20 @@
                 analysisMode = DEPTH_CONFIG[mode] ? mode : 'deep';
                 const btns = {
                     deep: document.getElementById('modeDeepBtn'),
-                    detailed: document.getElementById('modeDetailedBtn'),
-                    concise: document.getElementById('modeConciseBtn')
+                    detailed: document.getElementById('modeDetailedBtn')
                 };
                 Object.keys(btns).forEach(function (key) {
                     const btn = btns[key];
                     if (!btn) return;
+                    const titleDiv = btn.querySelector('div:first-child');
                     const sub = btn.querySelector('div:last-child');
                     if (key === analysisMode) {
                         btn.className = 'px-2 py-2 text-center rounded-lg transition-all bg-white text-red-700 shadow-sm ring-1 ring-red-200';
+                        if (titleDiv) titleDiv.className = 'text-xs sm:text-sm font-bold';
                         if (sub) sub.className = 'text-[11px] text-red-500 mt-0.5';
                     } else {
                         btn.className = 'px-2 py-2 text-center rounded-lg transition-all text-gray-600 hover:text-gray-900';
+                        if (titleDiv) titleDiv.className = 'text-xs sm:text-sm font-semibold';
                         if (sub) sub.className = 'text-[11px] text-gray-400 mt-0.5';
                     }
                 });
@@ -1022,13 +1625,17 @@
                     const topicsText = getRecordTopics(rec).map(function (t) {
                         return [t.title, t.summary, (t.details || []).join(' '), (t.quotes || []).join(' ')].join(' ');
                     }).join(' ');
+                    const transcriptText = getRecordTranscript(rec).map(function (seg) {
+                        return [seg.speaker, seg.text].join(' ');
+                    }).join(' ');
                     const haystack = [
                         rec.title,
                         rec.channel,
                         (rec.tags || []).join(' '),
                         getRecordSummary(rec),
                         topicsText,
-                        getRecordExtended(rec).join(' ')
+                        getRecordExtended(rec).join(' '),
+                        transcriptText
                     ].join(' ').toLowerCase();
                     return haystack.indexOf(q) !== -1;
                 });
@@ -1052,9 +1659,15 @@
                     const cat = normalizeCategory(rec.category);
                     const topics = getRecordTopics(rec);
                     const ext = getRecordExtended(rec);
-                    const modeLabel = (DEPTH_CONFIG[rec.mode] && DEPTH_CONFIG[rec.mode].label) || '完整詳解';
+                    const transcript = getRecordTranscript(rec);
+                    const hasTranscript = transcript.length > 0;
+                    const isGeneratingTranscript = transcriptLoadingIds.has(rec.id);
+                    const isUploadingGh = githubUploadingIds.has(rec.id);
+                    const modeLabel = getModeLabel(rec.mode);
                     const isExpanded = expandedIds.has(rec.id) || topics.length <= 3;
                     const visibleTopics = isExpanded ? topics : topics.slice(0, 3);
+                    const isTranscriptExpanded = expandedTranscriptIds.has(rec.id) || transcript.length <= 5;
+                    const visibleTranscript = isTranscriptExpanded ? transcript : transcript.slice(0, 5);
 
                     const tagsHtml = (Array.isArray(rec.tags) ? rec.tags : []).map(function (tag) {
                         const cleanTag = String(tag).replace(/^#/, '');
@@ -1081,7 +1694,7 @@
                         const quotesHtml = (Array.isArray(t.quotes) && t.quotes.length > 0)
                             ? '<div class="mt-2.5 space-y-1.5">' +
                                 t.quotes.filter(Boolean).map(function (q) {
-                                    return '<blockquote class="px-3 py-2 bg-amber-50 border-l-3 border-amber-400 rounded-r-lg text-xs sm:text-sm text-amber-900 italic">「' +
+                                    return '<blockquote class="px-3 py-2 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg text-xs sm:text-sm text-amber-900 italic">「' +
                                         escapeHTML(String(q).replace(/^[「"']|[」"']$/g, '')) +
                                     '」</blockquote>';
                                 }).join('') +
@@ -1117,6 +1730,55 @@
                           '</div>'
                         : '';
 
+                    let transcriptHtml = '';
+                    if (hasTranscript) {
+                        const segsHtml = visibleTranscript.map(function (seg) {
+                            const sec = timestampToSeconds(seg.timestamp);
+                            const tsChip = seg.timestamp
+                                ? '<a href="' + ytUrl + '&t=' + sec + 's" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded shrink-0 mt-0.5">' + escapeHTML(seg.timestamp) + '</a>'
+                                : '';
+                            const spkBadge = seg.speaker
+                                ? '<span class="font-semibold text-gray-900 mr-1">' + escapeHTML(seg.speaker) + '：</span>'
+                                : '';
+                            return '<div class="flex items-start gap-2.5 text-sm text-gray-700 leading-relaxed">' +
+                                tsChip +
+                                '<p class="min-w-0 flex-1 break-words">' + spkBadge + escapeHTML(seg.text) + '</p>' +
+                            '</div>';
+                        }).join('');
+
+                        const expandTrBtn = transcript.length > 5
+                            ? '<button type="button" data-action="toggle-transcript" data-id="' + safeId + '" class="w-full mt-2.5 py-2 text-xs font-semibold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100/80 rounded-xl transition-colors">' +
+                                (isTranscriptExpanded ? '收合逐字稿 ▲' : '展開全部逐字稿（共 ' + transcript.length + ' 段）▼') +
+                              '</button>'
+                            : '';
+
+                        transcriptHtml = '<div class="pt-3 border-t border-gray-100">' +
+                            '<div class="flex items-center justify-between gap-2 mb-2.5">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<h4 class="text-xs font-bold text-blue-700">【影片逐字稿】</h4>' +
+                                    '<span class="text-xs text-gray-400">共 ' + transcript.length + ' 段</span>' +
+                                '</div>' +
+                                '<button type="button" data-action="copy-transcript" data-id="' + safeId + '" class="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors">複製逐字稿</button>' +
+                            '</div>' +
+                            '<div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5 ' + (isTranscriptExpanded ? 'max-h-[480px] overflow-y-auto' : '') + '">' +
+                                segsHtml +
+                            '</div>' +
+                            expandTrBtn +
+                        '</div>';
+                    }
+
+                    const transcriptBtnLabel = isGeneratingTranscript
+                        ? '逐字稿產生中...'
+                        : (hasTranscript ? '↻ 更新逐字稿' : '📝 產生逐字稿');
+
+                    const shareBtnLabel = isUploadingGh
+                        ? '上傳 GitHub 中...'
+                        : '分享 / 儲存 TXT ▾';
+
+                    const githubLinkHtml = rec.githubUrl
+                        ? '<a href="' + escapeHTML(rec.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">查看 GitHub TXT ↗</a>'
+                        : '';
+
                     return '<article class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">' +
                         '<div class="p-4 sm:p-5 space-y-4">' +
                             // 縮圖
@@ -1134,11 +1796,16 @@
                                 '<div class="flex flex-wrap items-center gap-1.5">' +
                                     '<span class="px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">' + escapeHTML(cat) + '</span>' +
                                     '<span class="px-2.5 py-0.5 text-xs font-semibold bg-red-50 text-red-700 border border-red-200 rounded-full">' + escapeHTML(modeLabel) + '・共 ' + topics.length + ' 個話題</span>' +
+                                    (hasTranscript ? '<span class="px-2.5 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-full">含逐字稿</span>' : '') +
+                                    (rec.githubUrl ? '<span class="px-2.5 py-0.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full">已存 GitHub</span>' : '') +
                                     tagsHtml +
                                 '</div>' +
                                 '<h3 class="text-base sm:text-lg font-bold text-gray-900 leading-snug">' + escapeHTML(rec.title || '未命名影片') + '</h3>' +
                                 (rec.channel ? '<p class="text-xs text-gray-500 font-medium">' + escapeHTML(rec.channel) + '</p>' : '') +
-                                '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-yt-dark hover:underline">前往 YouTube 觀看 ↗</a>' +
+                                '<div class="flex flex-wrap items-center gap-3">' +
+                                    '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-yt-dark hover:underline">前往 YouTube 觀看 ↗</a>' +
+                                    githubLinkHtml +
+                                '</div>' +
                             '</div>' +
 
                             // 操作按鈕列
@@ -1147,8 +1814,9 @@
                                     catOptionsHtml +
                                 '</select>' +
                                 '<button type="button" data-action="reanalyze" data-id="' + safeId + '" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors">↻ 重新解析</button>' +
+                                '<button type="button" data-action="generate-transcript" data-id="' + safeId + '" ' + (isGeneratingTranscript ? 'disabled' : '') + ' class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed">' + transcriptBtnLabel + '</button>' +
                                 '<button type="button" data-action="copy-md" data-id="' + safeId + '" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors">複製 MD</button>' +
-                                '<button type="button" data-action="share-txt" data-id="' + safeId + '" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors">分享 TXT</button>' +
+                                '<button type="button" data-action="share-txt" data-id="' + safeId + '" ' + (isUploadingGh ? 'disabled' : '') + ' class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed">' + shareBtnLabel + '</button>' +
                                 '<button type="button" data-action="delete" data-id="' + safeId + '" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors ml-auto" title="刪除紀錄" aria-label="刪除紀錄">' +
                                     '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
                                 '</button>' +
@@ -1171,6 +1839,7 @@
                             '</div>' +
 
                             extHtml +
+                            transcriptHtml +
                         '</div>' +
                     '</article>';
                 }).join('');
@@ -1206,7 +1875,7 @@
                     activeCategory = '全部';
                     renderCategoryFilters();
                     renderRecords();
-                    showToast('影片分析完成！');
+                    showToast('影片分析完成！可於卡片點擊「產生逐字稿」');
                 } catch (err) {
                     showError('分析影片時發生錯誤', err && err.message ? err.message : '未知錯誤');
                 } finally {
@@ -1242,6 +1911,46 @@
                 }
             }
 
+            async function generateTranscriptForRecord(id) {
+                const idx = records.findIndex(function (r) { return r.id === id; });
+                if (idx === -1) return;
+                if (transcriptLoadingIds.has(id)) return;
+
+                const target = records[idx];
+                const videoId = target.videoId || extractVideoId(target.url);
+                if (!videoId) {
+                    showError('無法產生逐字稿', '找不到有效的 YouTube 影片 ID。');
+                    return;
+                }
+
+                hideError();
+                transcriptLoadingIds.add(id);
+                renderRecords();
+                setLoading(true, '正在為「' + (target.title || '影片') + '」生成逐字稿...', '逐字稿需聽寫整部影片，約需 30～120 秒，請稍候。');
+
+                try {
+                    const res = await callGeminiTranscriptAPI(videoId);
+                    const latestIdx = records.findIndex(function (r) { return r.id === id; });
+                    if (latestIdx !== -1) {
+                        records[latestIdx] = Object.assign({}, records[latestIdx], {
+                            transcript: res.segments,
+                            transcriptUpdatedAt: Date.now()
+                        });
+                        expandedTranscriptIds.add(id);
+                        saveRecordsSafe();
+                    }
+                    showToast(res.truncated
+                        ? '逐字稿已產出（影片較長，已保存可輸出的 ' + res.segments.length + ' 段內容）'
+                        : '逐字稿產生完成！共 ' + res.segments.length + ' 段（已納入 TXT 匯出）');
+                } catch (err) {
+                    showError('產生逐字稿失敗', err && err.message ? err.message : '未知錯誤');
+                } finally {
+                    transcriptLoadingIds.delete(id);
+                    setLoading(false);
+                    renderRecords();
+                }
+            }
+
             function bindMainEvents() {
                 const form = document.getElementById('analyzeForm');
                 const urlInput = document.getElementById('youtubeUrlInput');
@@ -1268,10 +1977,8 @@
 
                 const modeDeep = document.getElementById('modeDeepBtn');
                 const modeDetailed = document.getElementById('modeDetailedBtn');
-                const modeConcise = document.getElementById('modeConciseBtn');
                 if (modeDeep) modeDeep.addEventListener('click', function () { setAnalysisMode('deep'); });
                 if (modeDetailed) modeDetailed.addEventListener('click', function () { setAnalysisMode('detailed'); });
-                if (modeConcise) modeConcise.addEventListener('click', function () { setAnalysisMode('concise'); });
 
                 // 分類列事件委派
                 const catBar = document.getElementById('categoryFilterBar');
@@ -1299,8 +2006,21 @@
                             if (expandedIds.has(id)) expandedIds.delete(id);
                             else expandedIds.add(id);
                             renderRecords();
+                        } else if (action === 'toggle-transcript') {
+                            if (expandedTranscriptIds.has(id)) expandedTranscriptIds.delete(id);
+                            else expandedTranscriptIds.add(id);
+                            renderRecords();
                         } else if (action === 'reanalyze') {
                             reanalyzeRecord(id);
+                        } else if (action === 'generate-transcript') {
+                            generateTranscriptForRecord(id);
+                        } else if (action === 'copy-transcript') {
+                            const rec = records.find(function (r) { return r.id === id; });
+                            if (rec) {
+                                const text = transcriptToPlainLines(getRecordTranscript(rec)).join('\n');
+                                copyToClipboard(text);
+                                showToast('已複製逐字稿到剪貼簿');
+                            }
                         } else if (action === 'copy-md') {
                             const rec = records.find(function (r) { return r.id === id; });
                             if (rec) {
@@ -1308,7 +2028,7 @@
                                 showToast('已複製 Markdown 到剪貼簿');
                             }
                         } else if (action === 'share-txt') {
-                            shareRecordTxt(id);
+                            openShareTxtModal(id);
                         } else if (action === 'delete') {
                             pendingDeleteId = id;
                             const delModal = document.getElementById('deleteModal');
@@ -1328,6 +2048,35 @@
                             renderRecords();
                             showToast('已更新分類為「' + rec.category + '」');
                         }
+                    });
+                }
+
+                // 分享 / 儲存 TXT 選擇 Modal
+                const shareModal = document.getElementById('shareTxtModal');
+                const closeShareX = document.getElementById('closeShareModalXBtn');
+                const cancelShareBtn = document.getElementById('cancelShareModalBtn');
+                const shareLocalBtn = document.getElementById('shareLocalTxtBtn');
+                const shareGithubBtn = document.getElementById('shareGithubTxtBtn');
+
+                if (closeShareX) closeShareX.addEventListener('click', closeShareTxtModal);
+                if (cancelShareBtn) cancelShareBtn.addEventListener('click', closeShareTxtModal);
+                if (shareModal) {
+                    shareModal.addEventListener('click', function (e) {
+                        if (e.target === shareModal) closeShareTxtModal();
+                    });
+                }
+                if (shareLocalBtn) {
+                    shareLocalBtn.addEventListener('click', function () {
+                        const targetId = pendingShareId;
+                        closeShareTxtModal();
+                        if (targetId) shareRecordTxt(targetId);
+                    });
+                }
+                if (shareGithubBtn) {
+                    shareGithubBtn.addEventListener('click', function () {
+                        const targetId = pendingShareId;
+                        closeShareTxtModal();
+                        if (targetId) saveRecordToGithub(targetId);
                     });
                 }
 
