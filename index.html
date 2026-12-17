@@ -131,7 +131,7 @@
                         </button>
                     </div>
                     <p id="modeHintText" class="text-xs text-gray-500 px-0.5">
-                        極致深研（32,768 tokens）：依時間軸逐字級拆解每個話題、細節、數據與 1～3 句講者原話金句。完成後可於卡片點擊「產生逐字稿」。
+                        極致深研（65,536 tokens）：強制密集時間軸掃描（不跳段），產出 12～20+ 段深度研報級筆記、完整數據邏輯與原話金句。完成後可於卡片點擊「產生逐字稿」。
                     </p>
                 </div>
             </form>
@@ -371,11 +371,14 @@
                     <div>
                         <label for="modelSelect" class="block text-sm font-semibold text-gray-700 mb-1.5">分析模型</label>
                         <select id="modelSelect" class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-yt-dark">
-                            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（預設・推薦）</option>
-                            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-                            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（速度最快・省額度）</option>
+                            <option value="gemini-3.5-flash">gemini-3.5-flash（推薦・長影片解析更詳盡準確）</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro（最強深度・適合專業長片）</option>
                             <option value="custom">自訂模型名稱...</option>
                         </select>
+                        <p class="text-xs text-gray-500 mt-1.5">
+                            💡 若長影片（20 分鐘以上）希望解析更細緻、減少人名與專有名詞聽錯，建議選 <strong>gemini-3.5-flash</strong> 或 <strong>gemini-2.5-pro</strong>。
+                        </p>
                     </div>
 
                     <div id="customModelWrapper" class="hidden">
@@ -614,13 +617,13 @@
             const DEPTH_CONFIG = {
                 deep: {
                     label: '極致深研',
-                    maxOutputTokens: 32768,
-                    hint: '極致深研（32,768 tokens）：依時間軸逐字級拆解每個話題、細節、數據與 1～3 句講者原話金句。完成後可於卡片點擊「產生逐字稿」。'
+                    maxOutputTokens: 65536,
+                    hint: '極致深研（65,536 tokens）：強制密集時間軸掃描（不跳段），產出 12～20+ 段深度研報級筆記、完整數據邏輯與原話金句。完成後可於卡片點擊「產生逐字稿」。'
                 },
                 detailed: {
                     label: '完整詳解',
-                    maxOutputTokens: 16384,
-                    hint: '完整詳解（16,384 tokens）：依時間軸逐段截錄各話題的核心說明與重點清單。完成後可於卡片點擊「產生逐字稿」。'
+                    maxOutputTokens: 32768,
+                    hint: '完整詳解（32,768 tokens）：依時間軸完整拆解 8～12+ 個主要話題，包含實質背景說明、關鍵數據與代表性原話。完成後可於卡片點擊「產生逐字稿」。'
                 }
             };
 
@@ -1249,32 +1252,49 @@
                 const catList = CATEGORIES.join('、');
                 let depthRule = '';
                 if (mode === 'deep') {
-                    depthRule = '【極致深研模式】請依時間軸從頭到尾拆解影片中的每一個話題（長影片請盡量拆出 8～15 個以上完整話題），每個話題必須包含：詳細脈絡說明（summary）、3～6 條以上具體細節/數據/案例（details 陣列），以及 1～3 句講者原話或金句（quotes 陣列）。內容越完整詳盡越好，不可過度濃縮。';
+                    depthRule = [
+                        '【極致深研模式・深度研報級規範（請嚴格遵守，切勿偷工減料）】：',
+                        '1. 時間軸密集覆蓋（嚴禁大段跳躍）：請從影片 00:00 一路完整覆蓋到片尾（包含圖表解讀、政策／產業拆解、案例舉證與結尾問答），相鄰兩個話題的時間間隔盡量不超過 3～5 分鐘；若影片長度達 20～45 分鐘以上，請務必細緻拆解出 12～20 個以上獨立話題（短片則依實際切換盡量完整拆解），絕不可只濃縮成 4～6 個大綱。',
+                        '2. 禁止空洞目錄式介紹：每個話題的 summary 嚴禁寫成「分析XX的背景與影響」、「探討XX的原因」這種空泛的一句話簡介！必須直接寫出 150～300 字以上的實質論述，完整還原「發生了什麼事件 → 數據與歷史對比 → 背後因果邏輯推演 → 講者的核心觀點與判斷」。',
+                        '3. 高密度細節清單（details）：每個話題必須列出 5～8 條以上飽滿的具體細項（每條約 40～80 字），完整保留影片中提到的所有數字、漲跌幅、點數、金額、日期年份、機構觀點（如投行目標價、央行立場）、公司與股號、圖表數據、比較基準與潛在風險，絕不省略細節。',
+                        '4. 講者原話金句（quotes）：每個話題擷取 2～3 句完整且具洞察力或代表性的講者原話（保留完整前後語意）。',
+                        '5. 核心總覽（oneSentenceSummary）：請撰寫 120～200 字的精華總覽，完整串連全片核心主軸、關鍵數據結論與對觀眾／投資人的啟示。',
+                        '6. 核心洞察與觀察重點（takeaways）：請提煉 4～6 條深度結論、風險提醒與後續應追蹤的關鍵指標／行動啟示（每條 40～80 字）。',
+                        '7. 延伸資訊（extendedInfo）：不可只列裸名詞（例如只寫「JPMorgan」），每一項都必須以「名稱：影片中提及的具體觀點、數據或關聯說明」格式呈現，至少列出 6～12 項重要標的、人物、機構、指標或事件。',
+                        '8. 整體目標篇幅：若為 30 分鐘以上深度影片，整體整理文字量應達到 4,000～8,000 字以上的完整研報水準。'
+                    ].join('\n');
                 } else {
-                    depthRule = '【完整詳解模式】請依時間軸拆解影片中的主要話題，每個話題提供核心說明（summary）與 2～4 條具體重點（details 陣列），quotes 可留空陣列或放最具代表性的一句。';
+                    depthRule = [
+                        '【完整詳解模式】：',
+                        '1. 請依時間軸從頭到尾完整拆解影片中的主要話題（20 分鐘以上影片請至少拆解 8～12 個話題，不要跳過重要段落）。',
+                        '2. 每個話題的 summary 必須寫出 80～150 字的實質重點與因果脈絡（不可寫「分析XX的原因」這種空洞簡介），details 提供 4～6 條包含具體數據／案例的細項，quotes 提供 1～2 句最具代表性的講者原話。',
+                        '3. oneSentenceSummary 請寫 80～150 字完整總結全片主旨；extendedInfo 每項皆須附上簡要說明（格式「名稱：具體說明」）。'
+                    ].join('\n');
                 }
 
                 return [
-                    '你是一位專業的繁體中文影片分析師。請仔細觀看並分析這支 YouTube 影片，嚴格輸出合法的 JSON 格式（不要加任何 Markdown 標記或額外說明文字）。',
+                    '你是一位頂尖的繁體中文研究分析師與專業筆記整理專家。請仔細聆聽並觀看這支 YouTube 影片的完整內容，嚴格輸出合法的 JSON 格式（不要加任何 Markdown 標記或額外說明文字）。',
                     depthRule,
+                    '專有名詞與聽寫準確性要求：請依據語境與專業常識正確拼寫人名、頻道名、公司名、財經與科技術語的繁體中文常用譯名（例如 Michael Burry 為「麥可貝瑞」而非「麥格理」、Acer 為「宏碁」而非「弘基」），切勿因語音近似而產生明顯錯字。',
                     '分類（category）必須嚴格從以下 8 項中選一：' + catList + '。',
                     'JSON 結構必須完全符合以下欄位：',
                     '{',
                     '  "title": "影片標題（繁體中文）",',
-                    '  "channel": "頻道名稱",',
+                    '  "channel": "頻道名稱（正確名稱）",',
                     '  "category": "上述8選1分類",',
-                    '  "tags": ["標籤1", "標籤2", "標籤3"],',
-                    '  "oneSentenceSummary": "一句話完整總結影片主旨",',
+                    '  "tags": ["標籤1", "標籤2", "標籤3", "標籤4", "標籤5"],',
+                    '  "oneSentenceSummary": "全片精華總覽（120～200字，涵蓋主軸、核心論點與關鍵結論）",',
                     '  "topics": [',
                     '    {',
-                    '      "title": "話題標題",',
+                    '      "title": "具體且資訊量高的話題標題",',
                     '      "timestamp": "MM:SS 或 HH:MM:SS",',
-                    '      "summary": "該話題的核心背景與脈絡說明",',
-                    '      "details": ["具體細項1", "具體細項2"],',
-                    '      "quotes": ["講者原話或金句"]',
+                    '      "summary": "150～300字實質脈絡與邏輯論述（禁止空洞簡介）",',
+                    '      "details": ["具體細項1（含完整數據、案例與推論）", "具體細項2"],',
+                    '      "quotes": ["講者原話或金句1", "講者原話或金句2"]',
                     '    }',
                     '  ],',
-                    '  "extendedInfo": ["提及的標的、書名、工具或延伸資訊"]',
+                    '  "takeaways": ["核心洞察、風險提醒或後續觀察重點1", "核心洞察與觀察重點2"],',
+                    '  "extendedInfo": ["標的／機構／人物／指標名稱：影片中提及的具體內容與觀點"]',
                     '}'
                 ].join('\n');
             }
@@ -1394,7 +1414,18 @@
 
             async function callGeminiAPI(videoId, mode) {
                 const cfg = DEPTH_CONFIG[mode] || DEPTH_CONFIG.deep;
-                const res = await requestGeminiRawText(videoId, buildPrompt(mode), cfg.maxOutputTokens);
+                const promptText = buildPrompt(mode);
+                let res;
+                try {
+                    res = await requestGeminiRawText(videoId, promptText, cfg.maxOutputTokens);
+                } catch (err) {
+                    const msg = err && err.message ? err.message : '';
+                    if (cfg.maxOutputTokens > 32768 && /maxOutputTokens|max_output_tokens|token/i.test(msg)) {
+                        res = await requestGeminiRawText(videoId, promptText, 32768);
+                    } else {
+                        throw err;
+                    }
+                }
                 const cleaned = cleanJsonText(res.rawText);
 
                 let parsed;
@@ -1413,6 +1444,7 @@
                     tags: Array.isArray(parsed.tags) ? parsed.tags : [],
                     oneSentenceSummary: parsed.oneSentenceSummary || parsed.summary || '',
                     topics: Array.isArray(parsed.topics) ? parsed.topics : [],
+                    takeaways: Array.isArray(parsed.takeaways) ? parsed.takeaways.filter(Boolean) : [],
                     extendedInfo: Array.isArray(parsed.extendedInfo) ? parsed.extendedInfo : [],
                     mode: mode,
                     updatedAt: Date.now()
@@ -1466,6 +1498,7 @@
 
             function recordToMarkdown(rec) {
                 const topics = getRecordTopics(rec);
+                const takeaways = Array.isArray(rec.takeaways) ? rec.takeaways.filter(Boolean) : [];
                 const ext = getRecordExtended(rec);
                 const transcript = getRecordTranscript(rec);
                 const tags = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
@@ -1503,6 +1536,14 @@
                     }
                 });
 
+                if (takeaways.length > 0) {
+                    lines.push('');
+                    lines.push('## 核心洞察與觀察重點');
+                    takeaways.forEach(function (item) {
+                        lines.push('- ' + item);
+                    });
+                }
+
                 if (ext.length > 0) {
                     lines.push('');
                     lines.push('## 延伸資訊／提及項目');
@@ -1527,6 +1568,7 @@
             function recordToPlainText(rec) {
                 const sep = '========================================';
                 const topics = getRecordTopics(rec);
+                const takeaways = Array.isArray(rec.takeaways) ? rec.takeaways.filter(Boolean) : [];
                 const ext = getRecordExtended(rec);
                 const transcript = getRecordTranscript(rec);
                 const tags = (Array.isArray(rec.tags) ? rec.tags : []).map(function (t) {
@@ -1568,6 +1610,14 @@
                     }
                     lines.push('');
                 });
+
+                if (takeaways.length > 0) {
+                    lines.push('【核心洞察與觀察重點】');
+                    takeaways.forEach(function (item) {
+                        lines.push('- ' + item);
+                    });
+                    lines.push('');
+                }
 
                 if (ext.length > 0) {
                     lines.push('【延伸資訊／提及項目】');
@@ -1865,6 +1915,7 @@
                         (rec.tags || []).join(' '),
                         getRecordSummary(rec),
                         topicsText,
+                        (rec.takeaways || []).join(' '),
                         getRecordExtended(rec).join(' '),
                         transcriptText
                     ].join(' ').toLowerCase();
@@ -1889,6 +1940,7 @@
                     const thumbUrl = 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg';
                     const cat = normalizeCategory(rec.category);
                     const topics = getRecordTopics(rec);
+                    const takeaways = Array.isArray(rec.takeaways) ? rec.takeaways.filter(Boolean) : [];
                     const ext = getRecordExtended(rec);
                     const transcript = getRecordTranscript(rec);
                     const hasTranscript = transcript.length > 0;
@@ -1950,6 +2002,15 @@
                         ? '<button type="button" data-action="toggle-expand" data-id="' + safeId + '" class="w-full mt-2.5 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200/70 rounded-xl transition-colors">' +
                             (isExpanded ? '收合部分話題 ▲' : '展開全部 ' + topics.length + ' 個話題 ▼') +
                           '</button>'
+                        : '';
+
+                    const takeawaysHtml = takeaways.length > 0
+                        ? '<div class="p-3.5 bg-emerald-50/70 border border-emerald-200/80 rounded-xl">' +
+                            '<h4 class="text-xs font-bold text-emerald-800 mb-2">【核心洞察與觀察重點】</h4>' +
+                            '<ul class="space-y-1.5 text-sm text-emerald-950 list-disc pl-5 leading-relaxed">' +
+                                takeaways.map(function (item) { return '<li>' + escapeHTML(item) + '</li>'; }).join('') +
+                            '</ul>' +
+                          '</div>'
                         : '';
 
                     const extHtml = ext.length > 0
@@ -2069,6 +2130,7 @@
                                 expandBtnHtml +
                             '</div>' +
 
+                            takeawaysHtml +
                             extHtml +
                             transcriptHtml +
                         '</div>' +
@@ -2604,6 +2666,7 @@
                     savedTime: (fallbackMeta && fallbackMeta.dateLabel) || '',
                     summary: '',
                     topics: [],
+                    takeaways: [],
                     extendedInfo: [],
                     transcript: []
                 };
@@ -2624,6 +2687,11 @@
                     }
                     if (trimmed === '【逐段話題詳解】') {
                         section = 'topics';
+                        parsed.isStructured = true;
+                        continue;
+                    }
+                    if (trimmed === '【核心洞察與觀察重點】') {
+                        section = 'takeaways';
                         parsed.isStructured = true;
                         continue;
                     }
@@ -2689,6 +2757,9 @@
                                 currentTopic.summary = currentTopic.summary ? (currentTopic.summary + '\n' + trimmed) : trimmed;
                             }
                         }
+                    } else if (section === 'takeaways') {
+                        if (!trimmed) continue;
+                        parsed.takeaways.push(trimmed.replace(/^-\s+/, ''));
                     } else if (section === 'extended') {
                         if (!trimmed) continue;
                         parsed.extendedInfo.push(trimmed.replace(/^-\s+/, ''));
@@ -2796,6 +2867,15 @@
                       '</section>'
                     : '';
 
+                const takeawaysHtml = p.takeaways.length > 0
+                    ? '<section class="p-4 sm:p-5 bg-emerald-50/70 border border-emerald-200 rounded-2xl">' +
+                        '<h2 class="text-sm font-bold text-emerald-800 mb-2.5">【核心洞察與觀察重點】</h2>' +
+                        '<ul class="space-y-2 text-sm sm:text-[15px] text-emerald-950 list-disc pl-5 leading-relaxed">' +
+                            p.takeaways.map(function (item) { return '<li>' + escapeHTML(item) + '</li>'; }).join('') +
+                        '</ul>' +
+                      '</section>'
+                    : '';
+
                 const extHtml = p.extendedInfo.length > 0
                     ? '<section class="pt-4 border-t border-gray-100">' +
                         '<h2 class="text-sm font-bold text-gray-900 mb-2.5">【延伸資訊／提及項目】</h2>' +
@@ -2852,6 +2932,7 @@
                 '</header>' +
                 summaryHtml +
                 topicsHtml +
+                takeawaysHtml +
                 extHtml +
                 transcriptHtml;
             }
