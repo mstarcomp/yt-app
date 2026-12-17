@@ -65,6 +65,20 @@
     <!-- 主內容區 -->
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
 
+        <!-- 主分頁切換列 -->
+        <nav class="grid grid-cols-2 gap-1.5 p-1.5 bg-white border border-gray-200 rounded-2xl shadow-sm" aria-label="功能分頁">
+            <button id="tabLocalBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-xl bg-gray-900 text-white shadow-sm transition-all">
+                <span>🎬 影片整理</span>
+            </button>
+            <button id="tabCloudBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all">
+                <span>☁️ 雲端筆記庫</span>
+                <span id="cloudCountBadge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">0</span>
+            </button>
+        </nav>
+
+        <!-- 分頁 1：本機影片整理 -->
+        <div id="localTabPanel" class="space-y-5">
+
         <!-- 新增影片連結卡片 -->
         <section class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
             <form id="analyzeForm" class="space-y-3.5">
@@ -179,6 +193,133 @@
             <h3 class="text-sm font-semibold text-gray-800">目前沒有符合條件的影片紀錄</h3>
             <p class="text-xs text-gray-500 mt-1">請在上方貼上 YouTube 連結開始整理，或切換分類與搜尋條件。</p>
         </section>
+
+        </div>
+
+        <!-- 分頁 2：☁️ GitHub 雲端筆記庫（網頁閱讀介面） -->
+        <div id="cloudTabPanel" class="hidden space-y-4">
+
+            <!-- 尚未設定 GitHub 提示 -->
+            <section id="cloudNotConfigured" class="hidden py-12 text-center bg-white border border-dashed border-indigo-200 rounded-2xl px-5 space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-gray-900">尚未設定 GitHub 雲端筆記空間</h3>
+                    <p class="text-xs text-gray-500 mt-1 max-w-md mx-auto leading-relaxed">設定 GitHub Token 與私人筆記 Repository 後，就能在這裡像閱讀文章網站一樣瀏覽你存在雲端的所有 TXT 筆記與逐字稿。</p>
+                </div>
+                <button id="cloudOpenSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">
+                    前往設定 GitHub
+                </button>
+            </section>
+
+            <!-- 雲端筆記清單視圖 -->
+            <div id="cloudListView" class="space-y-4">
+                <!-- 頂部資訊與重整列 -->
+                <section class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+                            <h2 class="text-sm font-bold text-gray-900 truncate">GitHub 雲端筆記庫</h2>
+                            <span id="cloudRepoBadge" class="px-2 py-0.5 text-[11px] font-mono font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md truncate"></span>
+                        </div>
+                        <button id="cloudRefreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors shrink-0">
+                            <span>↻ 重新整理</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="relative flex-1">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            </div>
+                            <input
+                                type="text"
+                                id="cloudSearchInput"
+                                placeholder="搜尋雲端筆記標題或分類..."
+                                class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400"
+                            >
+                        </div>
+                        <div id="cloudCountText" class="text-xs text-gray-500 font-medium px-1 shrink-0">
+                            顯示 0 / 共 0 篇雲端筆記
+                        </div>
+                    </div>
+
+                    <!-- 雲端分類篩選膠囊 -->
+                    <div id="cloudCategoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+                </section>
+
+                <!-- 雲端載入中 -->
+                <div id="cloudLoadingBox" class="hidden p-8 bg-white border border-gray-200 rounded-2xl flex flex-col items-center justify-center gap-3 text-center">
+                    <div class="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-sm font-medium text-gray-600">正在從 GitHub 讀取雲端筆記清單...</p>
+                </div>
+
+                <!-- 雲端錯誤提示 -->
+                <div id="cloudErrorBox" class="hidden p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3">
+                    <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div class="flex-1 text-sm text-red-800 min-w-0">
+                        <p class="font-semibold">讀取 GitHub 筆記清單失敗</p>
+                        <p id="cloudErrorMessage" class="mt-0.5 text-xs text-red-700 break-words"></p>
+                    </div>
+                </div>
+
+                <!-- 雲端筆記卡片網格 -->
+                <section id="cloudNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></section>
+
+                <!-- 雲端空狀態 -->
+                <section id="cloudEmptyState" class="hidden py-12 text-center border border-dashed border-gray-200 rounded-2xl bg-white px-4">
+                    <h3 class="text-sm font-semibold text-gray-800">目前找不到符合條件的雲端筆記</h3>
+                    <p class="text-xs text-gray-500 mt-1">請先在「影片整理」分頁將筆記儲存至 GitHub，或清除搜尋條件。</p>
+                </section>
+            </div>
+
+            <!-- 雲端單篇筆記閱讀視圖 -->
+            <article id="cloudReaderView" class="hidden bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <!-- 閱讀頁頂部操作列 -->
+                <div class="sticky top-16 z-20 px-4 sm:px-5 py-3 bg-white/95 backdrop-blur border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
+                    <button id="cloudBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200/80 rounded-xl transition-colors">
+                        <span>← 返回筆記清單</span>
+                    </button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="cloudToggleRawBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors">
+                            檢視純文字
+                        </button>
+                        <button id="cloudCopyBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors">
+                            複製全文
+                        </button>
+                        <button id="cloudDownloadBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors">
+                            下載 TXT
+                        </button>
+                        <a id="cloudGithubLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors">
+                            GitHub ↗
+                        </a>
+                        <button id="cloudDeleteBtn" type="button" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="從 GitHub 刪除此檔案" aria-label="從 GitHub 刪除此檔案">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 閱讀頁載入中 -->
+                <div id="cloudReaderLoading" class="hidden p-12 flex flex-col items-center justify-center gap-3 text-center">
+                    <div class="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-sm font-medium text-gray-600">正在載入筆記內容...</p>
+                </div>
+
+                <!-- 排版閱讀內容區 -->
+                <div id="cloudReaderContent" class="p-5 sm:p-7 space-y-6"></div>
+
+                <!-- 純文字檢視區 -->
+                <pre id="cloudReaderRaw" class="hidden p-5 sm:p-7 text-xs sm:text-sm text-gray-800 bg-gray-50 font-mono whitespace-pre-wrap break-words leading-relaxed overflow-x-auto"></pre>
+            </article>
+
+        </div>
 
     </main>
 
@@ -386,6 +527,21 @@
         </div>
     </div>
 
+    <!-- 刪除雲端檔案確認 Modal -->
+    <div id="cloudDeleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden">
+            <div class="p-5">
+                <h3 class="text-base font-bold text-gray-900">確定要刪除這份 GitHub 雲端筆記嗎？</h3>
+                <p id="cloudDeleteFileName" class="text-xs font-mono text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 mt-2 break-all"></p>
+                <p class="text-xs text-gray-500 mt-2">此操作會在 GitHub 建立一筆刪除 commit（本機「影片整理」紀錄不受影響）。</p>
+            </div>
+            <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
+                <button id="cancelCloudDeleteBtn" type="button" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-xl">取消</button>
+                <button id="confirmCloudDeleteBtn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-yt-dark hover:bg-yt-red rounded-xl transition-colors">確定刪除</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 刪除確認 Modal -->
     <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden">
@@ -479,6 +635,16 @@
             let pendingDeleteId = null;
             let pendingShareId = null;
             let toastTimer = null;
+
+            // 雲端筆記庫狀態
+            let activeTab = 'local';
+            let cloudNotes = [];
+            let cloudLoaded = false;
+            let cloudActiveCategory = '全部';
+            let cloudContentCache = {};
+            let currentCloudNote = null;
+            let currentCloudRawText = '';
+            let cloudShowRaw = false;
 
             // ==========================================
             // 2. 安全本機儲存工具
@@ -685,8 +851,13 @@
                 safeSet(KEY_GH_BY_CAT, ghByCat ? '1' : '0');
 
                 updateApiStatusDot();
+                cloudLoaded = false;
+                cloudContentCache = {};
                 closeSettingsModal();
                 showToast('設定已儲存');
+                if (activeTab === 'cloud') {
+                    loadCloudNotesList(true);
+                }
             }
 
             async function testGithubConnection() {
@@ -920,6 +1091,24 @@
                 return pathStr.split('/').map(function (seg) {
                     return encodeURIComponent(seg);
                 }).join('/');
+            }
+
+            function base64ToUtf8(b64) {
+                const clean = String(b64 || '').replace(/\s+/g, '');
+                const binary = atob(clean);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const decoded = new TextDecoder('utf-8').decode(bytes);
+                return decoded.replace(/^\uFEFF/, '');
+            }
+
+            function formatFileSize(bytes) {
+                const n = Number(bytes) || 0;
+                if (n < 1024) return n + ' B';
+                if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+                return (n / (1024 * 1024)).toFixed(2) + ' MB';
             }
 
             // ==========================================
@@ -1536,6 +1725,7 @@
                         githubSyncedAt: Date.now()
                     });
                     saveRecordsSafe();
+                    cloudLoaded = false;
                     showToast((existingSha ? '已更新 GitHub 檔案：' : '已儲存至 GitHub：') + filePath);
                 } catch (err) {
                     showError('儲存至 GitHub 失敗', err && err.message ? err.message : '未知錯誤');
@@ -2106,6 +2296,775 @@
             }
 
             // ==========================================
+            // 9.5 ☁️ GitHub 雲端筆記庫（網頁閱讀模式）
+            // ==========================================
+            function getGithubHeaders(token) {
+                return {
+                    'Authorization': 'Bearer ' + token,
+                    'Accept': 'application/vnd.github+json',
+                    'X-GitHub-Api-Version': '2022-11-28'
+                };
+            }
+
+            function updateCloudCountBadge() {
+                const badge = document.getElementById('cloudCountBadge');
+                if (!badge) return;
+                if (cloudNotes.length > 0) {
+                    badge.textContent = String(cloudNotes.length);
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            function setActiveTab(tab) {
+                const prevTab = activeTab;
+                activeTab = tab === 'cloud' ? 'cloud' : 'local';
+
+                const localBtn = document.getElementById('tabLocalBtn');
+                const cloudBtn = document.getElementById('tabCloudBtn');
+                const localPanel = document.getElementById('localTabPanel');
+                const cloudPanel = document.getElementById('cloudTabPanel');
+
+                if (activeTab === 'local') {
+                    if (localBtn) localBtn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-xl bg-gray-900 text-white shadow-sm transition-all';
+                    if (cloudBtn) cloudBtn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all';
+                    if (localPanel) localPanel.classList.remove('hidden');
+                    if (cloudPanel) cloudPanel.classList.add('hidden');
+                } else {
+                    if (localBtn) localBtn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all';
+                    if (cloudBtn) cloudBtn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-xl bg-indigo-600 text-white shadow-sm transition-all';
+                    if (localPanel) localPanel.classList.add('hidden');
+                    if (cloudPanel) cloudPanel.classList.remove('hidden');
+
+                    // 若已在閱讀頁又點一次雲端分頁，返回清單
+                    if (prevTab === 'cloud' && currentCloudNote) {
+                        closeCloudReader();
+                    }
+                    if (!cloudLoaded) {
+                        loadCloudNotesList(false);
+                    }
+                }
+            }
+
+            function closeCloudReader() {
+                currentCloudNote = null;
+                currentCloudRawText = '';
+                cloudShowRaw = false;
+                const listView = document.getElementById('cloudListView');
+                const readerView = document.getElementById('cloudReaderView');
+                if (readerView) readerView.classList.add('hidden');
+                if (listView) listView.classList.remove('hidden');
+            }
+
+            async function loadCloudNotesList(forceRefresh) {
+                const notCfgEl = document.getElementById('cloudNotConfigured');
+                const listView = document.getElementById('cloudListView');
+                const readerView = document.getElementById('cloudReaderView');
+                const loadingBox = document.getElementById('cloudLoadingBox');
+                const errorBox = document.getElementById('cloudErrorBox');
+                const errorMsg = document.getElementById('cloudErrorMessage');
+                const repoBadge = document.getElementById('cloudRepoBadge');
+                const gridEl = document.getElementById('cloudNotesGrid');
+                const emptyEl = document.getElementById('cloudEmptyState');
+
+                const cfg = getGithubConfig();
+                if (!cfg.token || !cfg.repo || cfg.repo.indexOf('/') === -1) {
+                    if (notCfgEl) notCfgEl.classList.remove('hidden');
+                    if (listView) listView.classList.add('hidden');
+                    if (readerView) readerView.classList.add('hidden');
+                    return;
+                }
+
+                if (notCfgEl) notCfgEl.classList.add('hidden');
+                if (readerView) readerView.classList.add('hidden');
+                if (listView) listView.classList.remove('hidden');
+                if (repoBadge) repoBadge.textContent = cfg.repo + ' · ' + cfg.branch;
+                if (errorBox) errorBox.classList.add('hidden');
+                if (emptyEl) emptyEl.classList.add('hidden');
+
+                if (forceRefresh) {
+                    cloudContentCache = {};
+                }
+
+                if (loadingBox) loadingBox.classList.remove('hidden');
+                if (gridEl) gridEl.innerHTML = '';
+
+                try {
+                    const url = 'https://api.github.com/repos/' + cfg.repo + '/git/trees/' +
+                        encodeURIComponent(cfg.branch) + '?recursive=1';
+                    const res = await fetch(url, {
+                        method: 'GET',
+                        headers: getGithubHeaders(cfg.token),
+                        cache: 'no-store'
+                    });
+                    const data = await res.json().catch(function () { return {}; });
+                    if (!res.ok) {
+                        const msg = data && data.message ? data.message : ('HTTP ' + res.status);
+                        throw new Error(msg + '（請確認 Token、Repository 名稱與分支是否正確）');
+                    }
+
+                    const tree = Array.isArray(data.tree) ? data.tree : [];
+                    const prefix = cfg.dir ? (cfg.dir + '/') : '';
+                    const parsedNotes = [];
+
+                    tree.forEach(function (item) {
+                        if (!item || item.type !== 'blob' || !item.path) return;
+                        if (!/\.txt$/i.test(item.path)) return;
+                        if (prefix && item.path.indexOf(prefix) !== 0) return;
+
+                        const relPath = prefix ? item.path.slice(prefix.length) : item.path;
+                        const segments = relPath.split('/').filter(Boolean);
+                        const filename = segments.length > 0 ? segments[segments.length - 1] : item.path;
+                        const title = filename.replace(/\.txt$/i, '');
+                        const folderCat = segments.length > 1 ? segments[0] : '未分類';
+
+                        parsedNotes.push({
+                            path: item.path,
+                            sha: item.sha || '',
+                            size: item.size || 0,
+                            filename: filename,
+                            title: title,
+                            category: folderCat,
+                            htmlUrl: 'https://github.com/' + cfg.repo + '/blob/' + encodeURIComponent(cfg.branch) + '/' + encodeGithubPath(item.path)
+                        });
+                    });
+
+                    parsedNotes.sort(function (a, b) {
+                        if (a.category !== b.category) return a.category.localeCompare(b.category, 'zh-Hant');
+                        return a.title.localeCompare(b.title, 'zh-Hant');
+                    });
+
+                    cloudNotes = parsedNotes;
+                    cloudLoaded = true;
+                    updateCloudCountBadge();
+                    renderCloudCategories();
+                    renderCloudGrid();
+                } catch (err) {
+                    if (errorMsg) errorMsg.textContent = err && err.message ? err.message : '未知錯誤';
+                    if (errorBox) errorBox.classList.remove('hidden');
+                } finally {
+                    if (loadingBox) loadingBox.classList.add('hidden');
+                }
+            }
+
+            function renderCloudCategories() {
+                const bar = document.getElementById('cloudCategoryBar');
+                if (!bar) return;
+
+                const counts = { '全部': cloudNotes.length };
+                const dynamicCats = [];
+                cloudNotes.forEach(function (n) {
+                    const c = n.category || '未分類';
+                    if (!counts[c]) {
+                        counts[c] = 0;
+                        dynamicCats.push(c);
+                    }
+                    counts[c] += 1;
+                });
+
+                // 優先照系統分類順序排列，其餘資料夾接在後面
+                const orderedCats = [];
+                CATEGORIES.forEach(function (c) {
+                    if (counts[c]) orderedCats.push(c);
+                });
+                dynamicCats.forEach(function (c) {
+                    if (!orderedCats.includes(c)) orderedCats.push(c);
+                });
+
+                if (cloudActiveCategory !== '全部' && !counts[cloudActiveCategory]) {
+                    cloudActiveCategory = '全部';
+                }
+
+                const allCats = ['全部'].concat(orderedCats);
+                bar.innerHTML = allCats.map(function (cat) {
+                    const isActive = cloudActiveCategory === cat;
+                    const cls = isActive
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50';
+                    const countCls = isActive ? 'text-indigo-200' : 'text-gray-400';
+                    return '<button type="button" data-cloud-category="' + escapeHTML(cat) + '" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full border shrink-0 transition-colors ' + cls + '">' +
+                        '<span>' + escapeHTML(cat) + '</span>' +
+                        '<span class="' + countCls + '">' + (counts[cat] || 0) + '</span>' +
+                    '</button>';
+                }).join('');
+            }
+
+            function renderCloudGrid() {
+                const gridEl = document.getElementById('cloudNotesGrid');
+                const emptyEl = document.getElementById('cloudEmptyState');
+                const countEl = document.getElementById('cloudCountText');
+                const searchInput = document.getElementById('cloudSearchInput');
+                if (!gridEl) return;
+
+                const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                const filtered = cloudNotes.filter(function (n) {
+                    if (cloudActiveCategory !== '全部' && n.category !== cloudActiveCategory) return false;
+                    if (!q) return true;
+                    const hay = (n.title + ' ' + n.category + ' ' + n.path).toLowerCase();
+                    return hay.indexOf(q) !== -1;
+                });
+
+                if (countEl) {
+                    countEl.textContent = '顯示 ' + filtered.length + ' / 共 ' + cloudNotes.length + ' 篇雲端筆記';
+                }
+
+                if (filtered.length === 0) {
+                    gridEl.innerHTML = '';
+                    if (emptyEl) emptyEl.classList.remove('hidden');
+                    return;
+                }
+                if (emptyEl) emptyEl.classList.add('hidden');
+
+                gridEl.innerHTML = filtered.map(function (note) {
+                    return '<button type="button" data-cloud-path="' + escapeHTML(note.path) + '" class="group text-left bg-white hover:bg-indigo-50/40 border border-gray-200 hover:border-indigo-300 rounded-2xl p-4 shadow-sm transition-all flex flex-col justify-between gap-3">' +
+                        '<div class="space-y-2 w-full">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                                '<span class="px-2.5 py-0.5 text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full">' + escapeHTML(note.category) + '</span>' +
+                                '<span class="text-[11px] text-gray-400 font-mono">' + escapeHTML(formatFileSize(note.size)) + '</span>' +
+                            '</div>' +
+                            '<h3 class="text-sm sm:text-base font-bold text-gray-900 group-hover:text-indigo-700 leading-snug line-clamp-2 break-words">' + escapeHTML(note.title) + '</h3>' +
+                        '</div>' +
+                        '<div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100 w-full">' +
+                            '<span class="text-[11px] text-gray-400 truncate">' + escapeHTML(note.path) + '</span>' +
+                            '<span class="text-xs font-semibold text-indigo-600 shrink-0 group-hover:translate-x-0.5 transition-transform">閱讀全文 →</span>' +
+                        '</div>' +
+                    '</button>';
+                }).join('');
+            }
+
+            function parseStructuredNoteText(rawText, fallbackMeta) {
+                const normalized = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+                const lines = normalized.split('\n');
+
+                const parsed = {
+                    isStructured: false,
+                    title: (fallbackMeta && fallbackMeta.title) || '未命名筆記',
+                    channel: '',
+                    category: (fallbackMeta && fallbackMeta.category) || '',
+                    tags: [],
+                    url: '',
+                    videoId: null,
+                    modeLabel: '',
+                    summary: '',
+                    topics: [],
+                    extendedInfo: [],
+                    transcript: []
+                };
+
+                let section = 'header';
+                let currentTopic = null;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    const trimmed = line.trim();
+
+                    if (/^={10,}$/.test(trimmed)) continue;
+
+                    if (trimmed === '【一句話總結】') {
+                        section = 'summary';
+                        parsed.isStructured = true;
+                        continue;
+                    }
+                    if (trimmed === '【逐段話題詳解】') {
+                        section = 'topics';
+                        parsed.isStructured = true;
+                        continue;
+                    }
+                    if (trimmed === '【延伸資訊／提及項目】') {
+                        section = 'extended';
+                        parsed.isStructured = true;
+                        continue;
+                    }
+                    if (trimmed === '【影片逐字稿】') {
+                        section = 'transcript';
+                        parsed.isStructured = true;
+                        continue;
+                    }
+
+                    if (section === 'header') {
+                        if (trimmed.indexOf('影片標題：') === 0) {
+                            parsed.title = trimmed.slice(5).trim() || parsed.title;
+                            parsed.isStructured = true;
+                        } else if (trimmed.indexOf('頻道名稱：') === 0) {
+                            parsed.channel = trimmed.slice(5).trim();
+                            parsed.isStructured = true;
+                        } else if (trimmed.indexOf('影片分類：') === 0) {
+                            parsed.category = trimmed.slice(5).trim();
+                            parsed.isStructured = true;
+                        } else if (trimmed.indexOf('關鍵標籤：') === 0) {
+                            parsed.tags = trimmed.slice(5).trim().split(/\s+/).map(function (t) {
+                                return t.replace(/^#/, '');
+                            }).filter(Boolean);
+                            parsed.isStructured = true;
+                        } else if (trimmed.indexOf('影片連結：') === 0) {
+                            parsed.url = trimmed.slice(5).trim();
+                            parsed.videoId = extractVideoId(parsed.url);
+                            parsed.isStructured = true;
+                        } else if (trimmed.indexOf('分析模式：') === 0) {
+                            parsed.modeLabel = trimmed.slice(5).trim();
+                            parsed.isStructured = true;
+                        }
+                    } else if (section === 'summary') {
+                        if (trimmed) {
+                            parsed.summary = parsed.summary ? (parsed.summary + '\n' + trimmed) : trimmed;
+                        }
+                    } else if (section === 'topics') {
+                        if (!trimmed) continue;
+                        const topicMatch = line.match(/^(\d+)\.\s+(.+?)(?:\s+\[([0-9:]+)\])?\s*$/);
+                        if (topicMatch) {
+                            currentTopic = {
+                                title: topicMatch[2].trim(),
+                                timestamp: topicMatch[3] || '',
+                                summary: '',
+                                details: [],
+                                quotes: []
+                            };
+                            parsed.topics.push(currentTopic);
+                        } else if (currentTopic) {
+                            if (/^\s*-\s+/.test(line)) {
+                                currentTopic.details.push(trimmed.replace(/^-\s+/, ''));
+                            } else if (/^\s*講者原話：/.test(line)) {
+                                currentTopic.quotes.push(trimmed.replace(/^講者原話：/, '').replace(/^[「"']|[」"']$/g, ''));
+                            } else {
+                                currentTopic.summary = currentTopic.summary ? (currentTopic.summary + '\n' + trimmed) : trimmed;
+                            }
+                        }
+                    } else if (section === 'extended') {
+                        if (!trimmed) continue;
+                        parsed.extendedInfo.push(trimmed.replace(/^-\s+/, ''));
+                    } else if (section === 'transcript') {
+                        if (!trimmed) continue;
+                        const trMatch = trimmed.match(/^\[([0-9:]+)\]\s*(.*)$/);
+                        if (trMatch) {
+                            let rest = trMatch[2] || '';
+                            let speaker = '';
+                            const spkMatch = rest.match(/^([^：:]{1,20})：(.*)$/);
+                            if (spkMatch) {
+                                speaker = spkMatch[1].trim();
+                                rest = spkMatch[2].trim();
+                            }
+                            parsed.transcript.push({
+                                timestamp: trMatch[1],
+                                speaker: speaker,
+                                text: rest
+                            });
+                        } else {
+                            parsed.transcript.push({ timestamp: '', speaker: '', text: trimmed });
+                        }
+                    }
+                }
+
+                return parsed;
+            }
+
+            function renderCloudArticleHtml(rawText, noteMeta) {
+                const p = parseStructuredNoteText(rawText, noteMeta);
+                if (!p.isStructured) {
+                    const safeBody = escapeHTML(rawText).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline break-all">$1</a>');
+                    return '<div class="space-y-4">' +
+                        '<div class="pb-4 border-b border-gray-100">' +
+                            '<span class="px-2.5 py-0.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full">' + escapeHTML(noteMeta.category) + '</span>' +
+                            '<h1 class="text-xl sm:text-2xl font-bold text-gray-900 mt-2">' + escapeHTML(noteMeta.title) + '</h1>' +
+                        '</div>' +
+                        '<div class="text-sm sm:text-base text-gray-800 leading-relaxed whitespace-pre-wrap break-words">' + safeBody + '</div>' +
+                    '</div>';
+                }
+
+                const ytUrl = p.videoId ? ('https://www.youtube.com/watch?v=' + p.videoId) : p.url;
+                const thumbHtml = p.videoId
+                    ? '<a href="' + escapeHTML(ytUrl) + '" target="_blank" rel="noopener noreferrer" class="block relative aspect-video max-h-80 w-full rounded-2xl overflow-hidden bg-gray-900 group">' +
+                        '<img src="https://i.ytimg.com/vi/' + escapeHTML(p.videoId) + '/hqdefault.jpg" alt="' + escapeHTML(p.title) + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
+                        '<div class="absolute inset-0 bg-black/25 flex items-center justify-center">' +
+                            '<div class="w-14 h-14 rounded-full bg-yt-red/90 text-white flex items-center justify-center shadow-lg">' +
+                                '<svg class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
+                            '</div>' +
+                        '</div>' +
+                      '</a>'
+                    : '';
+
+                const tagsHtml = p.tags.map(function (tag) {
+                    return '<span class="px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full">#' + escapeHTML(tag) + '</span>';
+                }).join('');
+
+                const summaryHtml = p.summary
+                    ? '<section class="p-4 sm:p-5 bg-gradient-to-br from-indigo-50/70 to-slate-50 border border-indigo-100 rounded-2xl">' +
+                        '<h2 class="text-xs font-bold tracking-wide text-indigo-700 mb-1.5">【一句話總結】</h2>' +
+                        '<p class="text-sm sm:text-base text-gray-900 leading-relaxed">' + escapeHTML(p.summary) + '</p>' +
+                      '</section>'
+                    : '';
+
+                const topicsHtml = p.topics.length > 0
+                    ? '<section class="space-y-3">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<h2 class="text-sm font-bold text-gray-900">【逐段話題詳解】</h2>' +
+                            '<span class="text-xs text-gray-400">共 ' + p.topics.length + ' 個話題</span>' +
+                        '</div>' +
+                        '<div class="space-y-3.5">' +
+                            p.topics.map(function (t, idx) {
+                                const sec = timestampToSeconds(t.timestamp);
+                                const tsChip = t.timestamp
+                                    ? (ytUrl
+                                        ? '<a href="' + escapeHTML(ytUrl + (ytUrl.indexOf('?') !== -1 ? '&t=' : '?t=') + sec + 's') + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-md shrink-0">▶ ' + escapeHTML(t.timestamp) + '</a>'
+                                        : '<span class="px-2 py-0.5 text-xs font-mono text-gray-600 bg-gray-100 rounded-md shrink-0">' + escapeHTML(t.timestamp) + '</span>')
+                                    : '';
+                                const detailsHtml = t.details.length > 0
+                                    ? '<ul class="mt-2.5 space-y-1.5 text-sm sm:text-[15px] text-gray-700 list-disc pl-5 leading-relaxed">' +
+                                        t.details.map(function (d) { return '<li>' + escapeHTML(d) + '</li>'; }).join('') +
+                                      '</ul>'
+                                    : '';
+                                const quotesHtml = t.quotes.length > 0
+                                    ? '<div class="mt-3 space-y-2">' +
+                                        t.quotes.map(function (q) {
+                                            return '<blockquote class="px-3.5 py-2.5 bg-amber-50 border-l-4 border-amber-400 rounded-r-xl text-sm text-amber-950 italic">「' + escapeHTML(q) + '」</blockquote>';
+                                        }).join('') +
+                                      '</div>'
+                                    : '';
+                                return '<div class="p-4 sm:p-5 bg-white border border-gray-200 rounded-2xl">' +
+                                    '<div class="flex items-start justify-between gap-2.5">' +
+                                        '<div class="flex items-start gap-2.5 min-w-0">' +
+                                            '<span class="w-6 h-6 rounded-lg bg-gray-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">' + (idx + 1) + '</span>' +
+                                            '<h3 class="text-base font-bold text-gray-900 leading-snug">' + escapeHTML(t.title) + '</h3>' +
+                                        '</div>' +
+                                        tsChip +
+                                    '</div>' +
+                                    (t.summary ? '<p class="mt-2.5 text-sm sm:text-[15px] text-gray-700 leading-relaxed whitespace-pre-line">' + escapeHTML(t.summary) + '</p>' : '') +
+                                    detailsHtml +
+                                    quotesHtml +
+                                '</div>';
+                            }).join('') +
+                        '</div>' +
+                      '</section>'
+                    : '';
+
+                const extHtml = p.extendedInfo.length > 0
+                    ? '<section class="pt-4 border-t border-gray-100">' +
+                        '<h2 class="text-sm font-bold text-gray-900 mb-2.5">【延伸資訊／提及項目】</h2>' +
+                        '<ul class="space-y-1.5 text-sm sm:text-[15px] text-gray-700 list-disc pl-5 leading-relaxed">' +
+                            p.extendedInfo.map(function (item) { return '<li>' + escapeHTML(item) + '</li>'; }).join('') +
+                        '</ul>' +
+                      '</section>'
+                    : '';
+
+                const transcriptHtml = p.transcript.length > 0
+                    ? '<section class="pt-5 border-t border-gray-200 space-y-3">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="flex items-center gap-2">' +
+                                '<h2 class="text-sm font-bold text-blue-800">【影片逐字稿】</h2>' +
+                                '<span class="text-xs text-gray-400">共 ' + p.transcript.length + ' 段</span>' +
+                            '</div>' +
+                            '<button type="button" id="cloudCopyTranscriptBtn" class="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors">複製逐字稿</button>' +
+                        '</div>' +
+                        '<div class="p-4 sm:p-5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">' +
+                            p.transcript.map(function (seg) {
+                                const sec = timestampToSeconds(seg.timestamp);
+                                const tsEl = seg.timestamp
+                                    ? (ytUrl
+                                        ? '<a href="' + escapeHTML(ytUrl + (ytUrl.indexOf('?') !== -1 ? '&t=' : '?t=') + sec + 's') + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded shrink-0 mt-0.5">' + escapeHTML(seg.timestamp) + '</a>'
+                                        : '<span class="px-1.5 py-0.5 text-[11px] font-mono text-gray-600 bg-gray-100 rounded shrink-0 mt-0.5">' + escapeHTML(seg.timestamp) + '</span>')
+                                    : '';
+                                const spkEl = seg.speaker
+                                    ? '<span class="font-semibold text-gray-900 mr-1">' + escapeHTML(seg.speaker) + '：</span>'
+                                    : '';
+                                return '<div class="flex items-start gap-2.5 text-sm sm:text-[15px] text-gray-800 leading-relaxed">' +
+                                    tsEl +
+                                    '<p class="min-w-0 flex-1 break-words">' + spkEl + escapeHTML(seg.text) + '</p>' +
+                                '</div>';
+                            }).join('') +
+                        '</div>' +
+                      '</section>'
+                    : '';
+
+                return '<header class="space-y-4">' +
+                    thumbHtml +
+                    '<div class="space-y-2.5">' +
+                        '<div class="flex flex-wrap items-center gap-1.5">' +
+                            (p.category ? '<span class="px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">' + escapeHTML(p.category) + '</span>' : '') +
+                            (p.modeLabel ? '<span class="px-2.5 py-0.5 text-xs font-semibold bg-red-50 text-red-700 border border-red-200 rounded-full">' + escapeHTML(p.modeLabel) + '</span>' : '') +
+                            tagsHtml +
+                        '</div>' +
+                        '<h1 class="text-xl sm:text-2xl font-bold text-gray-900 leading-snug">' + escapeHTML(p.title) + '</h1>' +
+                        '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-gray-500">' +
+                            (p.channel ? '<span class="font-medium text-gray-700">' + escapeHTML(p.channel) + '</span>' : '') +
+                            (ytUrl ? '<a href="' + escapeHTML(ytUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-yt-dark hover:underline">前往 YouTube 觀看 ↗</a>' : '') +
+                        '</div>' +
+                    '</div>' +
+                '</header>' +
+                summaryHtml +
+                topicsHtml +
+                extHtml +
+                transcriptHtml;
+            }
+
+            async function openCloudNote(path) {
+                const note = cloudNotes.find(function (n) { return n.path === path; });
+                if (!note) return;
+
+                const cfg = getGithubConfig();
+                if (!cfg.token || !cfg.repo) {
+                    openSettingsModal();
+                    return;
+                }
+
+                currentCloudNote = note;
+                currentCloudRawText = '';
+                cloudShowRaw = false;
+
+                const listView = document.getElementById('cloudListView');
+                const readerView = document.getElementById('cloudReaderView');
+                const readerLoading = document.getElementById('cloudReaderLoading');
+                const readerContent = document.getElementById('cloudReaderContent');
+                const readerRaw = document.getElementById('cloudReaderRaw');
+                const toggleRawBtn = document.getElementById('cloudToggleRawBtn');
+                const ghLink = document.getElementById('cloudGithubLink');
+
+                if (listView) listView.classList.add('hidden');
+                if (readerView) readerView.classList.remove('hidden');
+                if (readerContent) {
+                    readerContent.innerHTML = '';
+                    readerContent.classList.remove('hidden');
+                }
+                if (readerRaw) {
+                    readerRaw.textContent = '';
+                    readerRaw.classList.add('hidden');
+                }
+                if (toggleRawBtn) toggleRawBtn.textContent = '檢視純文字';
+                if (ghLink) ghLink.href = note.htmlUrl;
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                const cacheKey = note.sha || note.path;
+                if (cloudContentCache[cacheKey]) {
+                    currentCloudRawText = cloudContentCache[cacheKey];
+                    if (readerContent) readerContent.innerHTML = renderCloudArticleHtml(currentCloudRawText, note);
+                    if (readerRaw) readerRaw.textContent = currentCloudRawText;
+                    return;
+                }
+
+                if (readerLoading) readerLoading.classList.remove('hidden');
+                try {
+                    const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' +
+                        encodeGithubPath(note.path) + '?ref=' + encodeURIComponent(cfg.branch);
+                    const res = await fetch(apiUrl, {
+                        method: 'GET',
+                        headers: getGithubHeaders(cfg.token)
+                    });
+                    const data = await res.json().catch(function () { return {}; });
+                    if (!res.ok) {
+                        const msg = data && data.message ? data.message : ('HTTP ' + res.status);
+                        throw new Error('讀取檔案失敗：' + msg);
+                    }
+
+                    let decoded = '';
+                    if (data && data.content) {
+                        decoded = base64ToUtf8(data.content);
+                    } else if (note.sha) {
+                        // 超過 1MB 的檔案改用 Git Blobs API 讀取
+                        const blobRes = await fetch('https://api.github.com/repos/' + cfg.repo + '/git/blobs/' + encodeURIComponent(note.sha), {
+                            method: 'GET',
+                            headers: getGithubHeaders(cfg.token)
+                        });
+                        const blobData = await blobRes.json().catch(function () { return {}; });
+                        if (blobRes.ok && blobData && blobData.content) {
+                            decoded = base64ToUtf8(blobData.content);
+                        }
+                    }
+
+                    if (data && data.sha) {
+                        note.sha = data.sha;
+                    }
+                    currentCloudRawText = decoded;
+                    cloudContentCache[cacheKey] = decoded;
+
+                    if (readerContent) readerContent.innerHTML = renderCloudArticleHtml(decoded, note);
+                    if (readerRaw) readerRaw.textContent = decoded;
+                } catch (err) {
+                    if (readerContent) {
+                        readerContent.innerHTML = '<div class="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">' +
+                            escapeHTML(err && err.message ? err.message : '無法讀取檔案內容') +
+                        '</div>';
+                    }
+                } finally {
+                    if (readerLoading) readerLoading.classList.add('hidden');
+                }
+            }
+
+            async function deleteCurrentCloudNote() {
+                if (!currentCloudNote) return;
+                const cfg = getGithubConfig();
+                if (!cfg.token || !cfg.repo) return;
+
+                const note = currentCloudNote;
+                const delBtn = document.getElementById('confirmCloudDeleteBtn');
+                if (delBtn) {
+                    delBtn.disabled = true;
+                    delBtn.textContent = '刪除中...';
+                }
+
+                try {
+                    const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + encodeGithubPath(note.path);
+                    let sha = note.sha;
+                    if (!sha) {
+                        const gRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch), {
+                            method: 'GET',
+                            headers: getGithubHeaders(cfg.token)
+                        });
+                        const gData = await gRes.json().catch(function () { return {}; });
+                        if (gRes.ok && gData && gData.sha) sha = gData.sha;
+                    }
+
+                    const res = await fetch(apiUrl, {
+                        method: 'DELETE',
+                        headers: Object.assign({ 'Content-Type': 'application/json' }, getGithubHeaders(cfg.token)),
+                        body: JSON.stringify({
+                            message: 'Delete YT note: ' + note.title,
+                            sha: sha,
+                            branch: cfg.branch
+                        })
+                    });
+                    const data = await res.json().catch(function () { return {}; });
+                    if (!res.ok) {
+                        const msg = data && data.message ? data.message : ('HTTP ' + res.status);
+                        throw new Error('刪除失敗：' + msg);
+                    }
+
+                    delete cloudContentCache[note.sha || note.path];
+                    cloudNotes = cloudNotes.filter(function (n) { return n.path !== note.path; });
+                    updateCloudCountBadge();
+                    closeCloudReader();
+                    renderCloudCategories();
+                    renderCloudGrid();
+                    showToast('已從 GitHub 刪除：' + note.filename);
+                } catch (err) {
+                    showToast(err && err.message ? err.message : '刪除失敗');
+                } finally {
+                    if (delBtn) {
+                        delBtn.disabled = false;
+                        delBtn.textContent = '確定刪除';
+                    }
+                    const modal = document.getElementById('cloudDeleteModal');
+                    if (modal) modal.classList.add('hidden');
+                }
+            }
+
+            function bindCloudEvents() {
+                const tabLocalBtn = document.getElementById('tabLocalBtn');
+                const tabCloudBtn = document.getElementById('tabCloudBtn');
+                const cloudOpenSettingsBtn = document.getElementById('cloudOpenSettingsBtn');
+                const cloudRefreshBtn = document.getElementById('cloudRefreshBtn');
+                const cloudSearchInput = document.getElementById('cloudSearchInput');
+                const cloudCategoryBar = document.getElementById('cloudCategoryBar');
+                const cloudNotesGrid = document.getElementById('cloudNotesGrid');
+                const cloudBackBtn = document.getElementById('cloudBackBtn');
+                const cloudToggleRawBtn = document.getElementById('cloudToggleRawBtn');
+                const cloudCopyBtn = document.getElementById('cloudCopyBtn');
+                const cloudDownloadBtn = document.getElementById('cloudDownloadBtn');
+                const cloudDeleteBtn = document.getElementById('cloudDeleteBtn');
+                const cloudReaderContent = document.getElementById('cloudReaderContent');
+                const cloudDeleteModal = document.getElementById('cloudDeleteModal');
+                const cancelCloudDeleteBtn = document.getElementById('cancelCloudDeleteBtn');
+                const confirmCloudDeleteBtn = document.getElementById('confirmCloudDeleteBtn');
+
+                if (tabLocalBtn) tabLocalBtn.addEventListener('click', function () { setActiveTab('local'); });
+                if (tabCloudBtn) tabCloudBtn.addEventListener('click', function () { setActiveTab('cloud'); });
+                if (cloudOpenSettingsBtn) cloudOpenSettingsBtn.addEventListener('click', openSettingsModal);
+                if (cloudRefreshBtn) cloudRefreshBtn.addEventListener('click', function () { loadCloudNotesList(true); });
+                if (cloudSearchInput) cloudSearchInput.addEventListener('input', renderCloudGrid);
+
+                if (cloudCategoryBar) {
+                    cloudCategoryBar.addEventListener('click', function (e) {
+                        const btn = e.target.closest('button[data-cloud-category]');
+                        if (!btn) return;
+                        cloudActiveCategory = btn.getAttribute('data-cloud-category') || '全部';
+                        renderCloudCategories();
+                        renderCloudGrid();
+                    });
+                }
+
+                if (cloudNotesGrid) {
+                    cloudNotesGrid.addEventListener('click', function (e) {
+                        const card = e.target.closest('button[data-cloud-path]');
+                        if (!card) return;
+                        const path = card.getAttribute('data-cloud-path');
+                        if (path) openCloudNote(path);
+                    });
+                }
+
+                if (cloudBackBtn) cloudBackBtn.addEventListener('click', closeCloudReader);
+
+                if (cloudToggleRawBtn) {
+                    cloudToggleRawBtn.addEventListener('click', function () {
+                        cloudShowRaw = !cloudShowRaw;
+                        const contentEl = document.getElementById('cloudReaderContent');
+                        const rawEl = document.getElementById('cloudReaderRaw');
+                        if (cloudShowRaw) {
+                            if (contentEl) contentEl.classList.add('hidden');
+                            if (rawEl) rawEl.classList.remove('hidden');
+                            cloudToggleRawBtn.textContent = '返回排版閱讀';
+                        } else {
+                            if (rawEl) rawEl.classList.add('hidden');
+                            if (contentEl) contentEl.classList.remove('hidden');
+                            cloudToggleRawBtn.textContent = '檢視純文字';
+                        }
+                    });
+                }
+
+                if (cloudCopyBtn) {
+                    cloudCopyBtn.addEventListener('click', function () {
+                        if (!currentCloudRawText) return;
+                        copyToClipboard(currentCloudRawText);
+                        showToast('已複製筆記全文到剪貼簿');
+                    });
+                }
+
+                if (cloudDownloadBtn) {
+                    cloudDownloadBtn.addEventListener('click', function () {
+                        if (!currentCloudNote || !currentCloudRawText) return;
+                        const contentWithBom = BOM + currentCloudRawText.replace(/\r?\n/g, CRLF);
+                        downloadBlobFile(currentCloudNote.filename, contentWithBom, 'text/plain;charset=utf-8');
+                        showToast('已下載 TXT 檔案');
+                    });
+                }
+
+                if (cloudReaderContent) {
+                    cloudReaderContent.addEventListener('click', function (e) {
+                        const btn = e.target.closest('#cloudCopyTranscriptBtn');
+                        if (!btn || !currentCloudRawText) return;
+                        const parsed = parseStructuredNoteText(currentCloudRawText, currentCloudNote);
+                        if (parsed.transcript.length > 0) {
+                            copyToClipboard(transcriptToPlainLines(parsed.transcript).join('\n'));
+                            showToast('已複製逐字稿到剪貼簿');
+                        }
+                    });
+                }
+
+                if (cloudDeleteBtn) {
+                    cloudDeleteBtn.addEventListener('click', function () {
+                        if (!currentCloudNote) return;
+                        const nameEl = document.getElementById('cloudDeleteFileName');
+                        if (nameEl) nameEl.textContent = currentCloudNote.path;
+                        if (cloudDeleteModal) cloudDeleteModal.classList.remove('hidden');
+                    });
+                }
+
+                if (cancelCloudDeleteBtn) {
+                    cancelCloudDeleteBtn.addEventListener('click', function () {
+                        if (cloudDeleteModal) cloudDeleteModal.classList.add('hidden');
+                    });
+                }
+
+                if (cloudDeleteModal) {
+                    cloudDeleteModal.addEventListener('click', function (e) {
+                        if (e.target === cloudDeleteModal) cloudDeleteModal.classList.add('hidden');
+                    });
+                }
+
+                if (confirmCloudDeleteBtn) {
+                    confirmCloudDeleteBtn.addEventListener('click', deleteCurrentCloudNote);
+                }
+            }
+
+            // ==========================================
             // 10. 啟動流程（API 設定最優先綁定）
             // ==========================================
             document.addEventListener('DOMContentLoaded', function () {
@@ -2113,6 +3072,7 @@
                 try {
                     loadRecordsSafe();
                     bindMainEvents();
+                    bindCloudEvents();
                     setAnalysisMode('deep');
                     renderCategoryFilters();
                     renderRecords();
